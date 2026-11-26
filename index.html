@@ -1,0 +1,1700 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3신분 카드 게임</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=Song+Myung&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE  : 교실 놀이판 — 또렷하고 큰 글씨, 들뜨지 않게
+IDEA   : 조선의 호패(신분 패) — 카드 뒷면에 王·民·奴 도장이 찍혀 있다
+PICTURE: 호패 모양 카드와 붉은 인장, 한지 바탕
+COLOUR : 한지 #f3ede1 · 먹 #1e1a15 · 단청 주홍 #b3342b · 쪽빛 #2b4a7e · 금 #c8962b
+TYPE   : Song Myung(제목·인장) + Noto Sans KR(본문)
+*/
+:root{color-scheme:light;--bg:#f3ede1;--paper:#fffdf8;--ink:#1e1a15;--mute:#6a6154;--line:#ddd2bf;--line2:#c9bca5;
+--red:#b3342b;--red2:#8f241d;--indigo:#2b4a7e;--gold:#c8962b;--brown:#6e6253;--ok:#2f7a4a;--warn:#b5651d;
+--king:#b3342b;--kingbg:#fbe8e2;--com:#2b4a7e;--combg:#e5ecf7;--sla:#6e6253;--slabg:#ece6dc;
+--r:14px;--sh:0 1px 0 rgba(60,40,10,.06),0 6px 18px -8px rgba(60,40,10,.25)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{word-break:keep-all;overflow-wrap:anywhere;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+body{background-image:radial-gradient(circle at 20% 10%,rgba(255,255,255,.55),transparent 40%),radial-gradient(circle at 90% 80%,rgba(200,150,43,.07),transparent 45%)}
+h1,h2,h3,.title{font-family:"Song Myung","Noto Serif KR",serif;font-weight:400;line-height:1.15;margin:0;text-wrap:balance}
+h1{font-size:clamp(30px,5vw,48px)}h2{font-size:clamp(22px,3vw,30px)}h3{font-size:20px}
+p{margin:.4em 0}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:8px 16px;border-radius:12px;background:var(--paper);border:1.5px solid var(--line2);font-weight:700;white-space:nowrap}
+.btn:hover{border-color:var(--ink)}
+.btn:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,.slot:focus-visible,.hp:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.btn.pri{background:var(--red);border-color:var(--red);color:#fff}.btn.pri:hover{background:var(--red2)}
+.btn.ink{background:var(--ink);border-color:var(--ink);color:#fff}
+.btn.ghost{background:transparent}
+.btn.sm{min-height:36px;padding:4px 10px;font-size:14px;border-radius:10px}
+.btn.big{min-height:56px;font-size:19px;padding:10px 22px}
+.btn[disabled]{opacity:.45;pointer-events:none}
+input[type=text],input:not([type]),input[type=number],textarea,select{width:100%;min-height:44px;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line2);background:#fff;font-size:16px}
+textarea{resize:vertical;min-height:84px}
+label.f{display:block;font-weight:700;font-size:14px;margin:12px 0 6px}
+.hint{color:var(--mute);font-size:14px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.sp{flex:1}
+.wrap{max-width:1240px;margin:0 auto;padding:16px max(16px,3vw)}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);padding:16px}
+.chip{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:99px;background:#fff;border:1px solid var(--line2);font-size:13px;font-weight:700;white-space:nowrap}
+.chip.r{background:var(--red);border-color:var(--red);color:#fff}
+.chip.b{background:var(--indigo);border-color:var(--indigo);color:#fff}
+.chip.g{background:#f6ecd4;border-color:var(--gold)}
+.chip.k{background:var(--ink);border-color:var(--ink);color:#fff}
+.chip.off{opacity:.5}
+.muted{color:var(--mute)}
+.grid{display:grid;gap:12px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:90;display:grid;gap:8px;width:min(92vw,440px);pointer-events:none}
+.toast div{background:var(--ink);color:#fff;padding:12px 16px;border-radius:12px;font-weight:700;box-shadow:var(--sh);animation:tin .25s ease}
+.toast div.warn{background:var(--warn)}.toast div.ok{background:var(--ok)}
+@keyframes tin{from{transform:translateY(10px);opacity:0}}
+.ov{position:fixed;inset:0;z-index:60;background:rgba(30,26,21,.55);display:flex;align-items:flex-end;justify-content:center;padding:0}
+.ov .sheet{background:var(--bg);width:min(100%,640px);max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;padding:18px 18px 24px;box-shadow:0 -10px 40px rgba(0,0,0,.25)}
+@media(min-width:700px){.ov{align-items:center;padding:20px}.ov .sheet{border-radius:20px}.ov .sheet.wide{width:min(100%,1100px)}}
+.sheet .x{float:right;width:44px;height:44px;border-radius:12px;font-size:22px}
+
+/* ── 호패 카드 ── */
+.hp{position:relative;background:linear-gradient(#fffaf0,#f7efdf);border:1.5px solid #d9c7a4;border-radius:18px 18px 12px 12px;padding:40px 12px 12px;box-shadow:var(--sh);text-align:left;width:100%;display:flex;flex-direction:column;gap:6px;min-height:150px}
+.hp::before{content:"";position:absolute;top:7px;left:50%;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:var(--bg);border:1.5px solid #d9c7a4}
+.hp .no{position:absolute;top:6px;left:10px;font:20px "Song Myung",serif;color:var(--brown)}
+.hp .ty{position:absolute;top:8px;right:8px}
+.hp .q{font-size:15px;line-height:1.45;font-weight:500;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
+.hp .foot{margin-top:auto;font-size:13px;color:var(--mute);font-weight:700}
+button.hp:hover{border-color:var(--red);transform:translateY(-2px)}
+.hp.taken{opacity:.5;background:repeating-linear-gradient(135deg,#f3ece0 0 8px,#ece3d3 8px 16px)}
+.hp.locked{border-style:dashed}
+.hp.me{border-color:var(--red);box-shadow:0 0 0 3px rgba(179,52,43,.25)}
+.seal{display:inline-grid;place-items:center;width:46px;height:46px;border-radius:8px;font:30px/1 "Song Myung",serif;color:#fff;transform:rotate(-6deg);box-shadow:inset 0 0 0 3px rgba(255,255,255,.35)}
+.seal.sm{width:30px;height:30px;font-size:19px;border-radius:6px}
+.seal.xl{width:120px;height:120px;font-size:84px;border-radius:16px}
+.seal.king{background:var(--king)}.seal.commoner{background:var(--com)}.seal.slave{background:var(--sla)}
+.st-king{color:var(--king)}.st-commoner{color:var(--com)}.st-slave{color:var(--sla)}
+.bg-king{background:var(--kingbg)}.bg-commoner{background:var(--combg)}.bg-slave{background:var(--slabg)}
+
+/* ── 학생 화면 ── */
+.s-top{position:sticky;top:0;z-index:20;background:rgba(243,237,225,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--line);padding:8px 12px}
+.s-top .row{gap:6px}
+.timer{font:700 22px/1 "Noto Sans KR",sans-serif;font-variant-numeric:tabular-nums;padding:6px 10px;border-radius:10px;background:var(--ink);color:#fff;white-space:nowrap}
+.timer.low{background:var(--red)}
+.timer.pz{background:var(--warn)}
+.timer.none{display:none}
+.s-top .row{flex-wrap:nowrap}
+.s-top .era{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px}
+.s-main{padding:14px 12px 120px;max-width:720px;margin:0 auto;display:grid;gap:14px}
+.banner{border-radius:var(--r);padding:16px;background:var(--ink);color:#fff}
+.banner h2{color:#fff}
+.banner .hint{color:#d8cfbf}
+.banner.red{background:var(--red)}.banner.indigo{background:var(--indigo)}
+.slots{display:grid;gap:10px}
+.slot{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;text-align:left;padding:12px;border-radius:14px;border:1.5px solid var(--line2);background:var(--paper);width:100%}
+.slot .q{font-size:15px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.slot.empty{border-style:dashed}
+.slot.done{border-color:var(--ok)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.route{display:flex;gap:4px;overflow-x:auto;padding-bottom:4px}
+.route span{flex:none;padding:6px 10px;border-radius:10px;background:#fff;border:1px solid var(--line2);font-size:13px;font-weight:700;white-space:nowrap}
+.route span.cur{background:var(--red);border-color:var(--red);color:#fff}
+.route span.out{text-decoration:line-through;opacity:.55}
+.route span.full{opacity:.55}
+.dots{display:inline-flex;gap:6px}.dots i{width:14px;height:14px;border-radius:50%;background:var(--red);display:inline-block}.dots i.used{background:var(--line2)}
+.bigq{font-size:21px;line-height:1.45;font-weight:700;margin:10px 0 14px}
+.flip{display:grid;place-items:center;gap:10px;padding:20px;border-radius:18px;text-align:center;animation:flip .6s ease}
+@keyframes flip{0%{transform:perspective(600px) rotateY(90deg);opacity:0}100%{transform:none;opacity:1}}
+.shake{animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-8px)}50%{transform:translateX(8px)}75%{transform:translateX(-4px)}}
+.mylist{display:grid;gap:8px}
+.mylist .it{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:10px;border-radius:12px;background:var(--paper);border:1px solid var(--line)}
+.judge{border:3px solid var(--gold);background:#fff8e6;border-radius:16px;padding:14px}
+.rank{display:grid;gap:8px;margin-top:12px}
+.rank .r{display:grid;grid-template-columns:40px 1fr auto;gap:10px;align-items:center;padding:10px 12px;border-radius:12px;background:var(--paper);border:1px solid var(--line)}
+.rank .r.me{border:2px solid var(--red)}
+.rank .n{font:26px "Song Myung",serif;text-align:center}
+.rank .bar{height:10px;border-radius:5px;background:var(--line);overflow:hidden;margin-top:4px}
+.rank .bar i{display:block;height:100%;background:var(--gold)}
+.pts{font-weight:900;font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
+.conn{font-size:12px;font-weight:700;padding:3px 8px;border-radius:99px;background:#fff;border:1px solid var(--line2)}
+.conn.bad{background:var(--warn);color:#fff;border-color:var(--warn)}
+
+/* ── 교사 화면 ── */
+.t-top{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:12px max(16px,2vw);background:var(--ink);color:#fff}
+.t-top .title{font-size:24px;color:#fff}
+.t-top .btn{background:transparent;border-color:#6a5f50;color:#fff}
+.t-top .btn:hover{border-color:#fff}
+.t-top .chip.g,.t-top .conn{color:var(--ink)}
+.t-top .conn.bad{color:#fff}
+.code{font:900 26px/1 "Noto Sans KR",sans-serif;letter-spacing:.08em;background:#fff;color:var(--ink);padding:6px 12px;border-radius:10px}
+.ctrl{display:grid;grid-template-columns:auto 1fr auto;gap:16px;align-items:center;padding:14px max(16px,2vw);background:var(--paper);border-bottom:1px solid var(--line)}
+.steps{display:flex;gap:4px;flex-wrap:wrap}
+.steps span{padding:6px 12px;border-radius:99px;font-weight:700;font-size:14px;background:var(--bg);color:var(--mute);white-space:nowrap}
+.steps span.on{background:var(--red);color:#fff}
+.steps span.done{color:var(--ink)}
+.bigtimer{font:900 clamp(40px,6vw,72px)/1 "Noto Sans KR",sans-serif;font-variant-numeric:tabular-nums}
+.bigtimer.low{color:var(--red)}
+.t-body{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px;padding:16px max(16px,2vw)}
+@media(max-width:980px){.t-body{grid-template-columns:minmax(0,1fr)}.ctrl{grid-template-columns:1fr}}
+.teams{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.team{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:12px;box-shadow:var(--sh);display:grid;gap:8px;align-content:start}
+.team h3{font-size:22px}
+.team .era{font-weight:700;color:var(--red)}
+.mem{display:flex;flex-wrap:wrap;gap:4px}
+.mem button{font-size:13px}
+.prog{height:12px;border-radius:6px;background:var(--line);overflow:hidden}.prog i{display:block;height:100%;background:var(--ok)}
+.feed{display:grid;gap:6px;max-height:60vh;overflow:auto}
+.feed div{padding:8px 10px;border-radius:10px;background:var(--paper);border:1px solid var(--line);font-size:14px}
+.feed div.big{background:var(--ink);color:#fff}
+.feed div.take{border-left:5px solid var(--gold)}
+.feed div.def{border-left:5px solid var(--indigo)}
+.feed div.probe{border-left:5px solid var(--red)}
+summary{cursor:pointer}
+.qr{display:grid;place-items:center;background:#fff;border-radius:16px;padding:12px;border:1px solid var(--line)}
+.qr svg{width:100%;height:auto;max-width:300px}
+.url{font-size:15px;word-break:break-all;background:#fff;border:1px dashed var(--line2);padding:8px 10px;border-radius:10px}
+table.t{width:100%;border-collapse:collapse;font-size:14px}
+table.t th,table.t td{padding:8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+table.t th{font-size:13px;color:var(--mute)}
+.hide-ans .ans{filter:blur(6px);user-select:none}
+.home{min-height:100%;display:grid;place-items:center;padding:24px}
+.hero{max-width:900px;width:100%;display:grid;gap:22px}
+.hero .seals{display:flex;gap:14px}
+.choice{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.choice button{text-align:left;padding:18px;border-radius:18px;background:var(--paper);border:1.5px solid var(--line2);box-shadow:var(--sh);display:grid;gap:6px;min-height:120px}
+.choice button:hover{border-color:var(--red)}
+.choice b{font-size:20px}
+.sim{display:grid;grid-template-columns:minmax(0,1fr) 400px;min-height:100vh}
+.sim .side{border-left:1px solid var(--line);background:#e9e1d1;padding:12px;display:grid;gap:10px;align-content:start;position:sticky;top:0;height:100vh;overflow:auto}
+.phone{background:var(--bg);border:10px solid #1e1a15;border-radius:32px;height:min(760px,78vh);overflow:hidden;position:relative}
+.phone>div{height:100%;overflow:auto}
+.phone .ov{position:absolute}
+.phone .toast{position:absolute}
+@media(max-width:1000px){.sim{grid-template-columns:minmax(0,1fr)}.sim .side{position:static;height:auto;border-left:0;border-top:1px solid var(--line)}}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tabs button{padding:8px 14px;border-radius:99px;background:var(--paper);border:1px solid var(--line2);font-weight:700}
+.tabs button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.refl{columns:3 260px;column-gap:12px}
+.refl div{break-inside:avoid;background:#fff8e6;border:1px solid #ead9b0;border-radius:12px;padding:10px 12px;margin-bottom:12px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+// ===== 예시 문제 은행 (시뮬레이션·빈 카드 자동 채우기용) =====
+// 형식: [문제, 정답, 인정할 다른 답(쉼표), 유형]
+const BANK = {
+  pre: [
+    ['뗀석기를 쓰고 동굴이나 막집에 살며 먹을 것을 찾아 옮겨 다닌 시대는?', '구석기 시대', '구석기', '사실'],
+    ['신석기 시대에 곡식을 저장하거나 조리할 때 쓴, 겉면에 빗살 같은 무늬가 새겨진 토기는?', '빗살무늬 토기', '빗살무늬토기', '사실'],
+    ['신석기 시대 사람들이 한곳에 정착해 살게 된 가장 큰 까닭이 된 생산 활동은?', '농경', '농사,농업', '원인·결과'],
+    ['단군왕검이 세웠다고 전해지는 우리 역사 최초의 국가는?', '고조선', '', '사실'],
+    ['청동기 시대 지배층의 무덤으로, 많은 사람을 동원해야 만들 수 있어 지배자의 힘을 보여 주는 것은?', '고인돌', '', '자료'],
+    ['고조선의 법 중 지금은 3개 조항만 전해지는 법은?', '8조법', '팔조법,범금 8조,8조금법', '사실'],
+    ['고조선 8조법의 "남의 물건을 훔친 자는 노비로 삼는다"는 조항으로 알 수 있는 고조선 사회의 모습 한 가지는?', '사유 재산 인정', '사유재산,신분제,노비가 있었다,신분 사회', '원인·결과'],
+    ['12월에 영고라는 제천 행사를 연 나라는?', '부여', '', '사실'],
+    ['삼한 중 철이 많이 나서 낙랑과 왜에 수출한 나라는?', '변한', '', '사실'],
+    ['고조선의 세력 범위를 짐작하게 해 주는, 악기 비파를 닮은 청동 검은?', '비파형 동검', '비파형동검', '자료'],
+  ],
+  three: [
+    ['불교를 받아들이고 태학을 세워 나라의 틀을 다진 고구려의 왕은?', '소수림왕', '', '사실'],
+    ['영토를 크게 넓히고 "영락"이라는 연호를 쓴 고구려의 왕은?', '광개토 대왕', '광개토왕,광개토태왕', '사실'],
+    ['고구려 장수왕이 427년에 수도를 옮긴 곳은?', '평양', '', '사실'],
+    ['4세기 근초고왕 때 전성기를 맞은 나라는?', '백제', '', '사실'],
+    ['국호를 "신라"로 정하고 "마립간" 대신 "왕"이라는 칭호를 쓴 신라의 왕은?', '지증왕', '', '사실'],
+    ['혈통에 따라 오를 수 있는 관직과 집의 크기까지 정해 놓은 신라의 신분 제도는?', '골품제', '골품 제도', '사실'],
+    ['612년 살수에서 수나라 군대를 크게 물리친 고구려 장군은?', '을지문덕', '', '사실'],
+    ['진흥왕 때 국가 조직으로 키운 신라의 청소년 수련 단체는?', '화랑도', '화랑', '사실'],
+    ['1971년 발굴되어 묘지석 덕분에 주인이 밝혀진 백제의 벽돌무덤은?', '무령왕릉', '', '자료'],
+    ['삼국이 한강 유역을 차지하려고 치열하게 다툰 까닭 한 가지는?', '중국과 교류하기 좋아서', '교류,농사,평야,교통,넓은 평야,인구', '원인·결과'],
+    ['금관가야가 약해진 뒤 후기 가야 연맹을 이끈 나라는?', '대가야', '', '비교'],
+  ],
+  nb: [
+    ['당나라 군대를 몰아내고 676년 삼국 통일을 완성한 신라의 왕은?', '문무왕', '', '사실'],
+    ['고구려 유민과 말갈인을 이끌고 발해를 세운 사람은?', '대조영', '', '사실'],
+    ['발해 왕이 일본에 보낸 문서에서 스스로를 "고려 국왕"이라 부른 것은 어느 나라를 이었다는 뜻일까?', '고구려', '', '자료'],
+    ['귀족의 힘을 줄이려고 신문왕이 없앤 땅으로, 세금뿐 아니라 노동력까지 거둘 수 있던 것은?', '녹읍', '', '원인·결과'],
+    ['장보고가 완도에 설치한 해상 무역 기지는?', '청해진', '', '사실'],
+    ['전성기의 발해를 중국에서 부른 이름은? (바다 동쪽의 번성한 나라)', '해동성국', '', '사실'],
+    ['불국사와 석굴암을 세우는 데 앞장선 통일 신라의 인물은?', '김대성', '', '사실'],
+    ['6두품 출신으로 진성 여왕에게 개혁안을 올렸지만 받아들여지지 않은 학자는?', '최치원', '', '사실'],
+    ['통일 신라가 지방을 다스리려고 9주와 함께 설치한 특별 행정 구역은?', '5소경', '오소경', '사실'],
+    ['신라 말 지방에서 힘을 키워 스스로 성주·장군이라 부른 세력은?', '호족', '', '사실'],
+    ['신문왕이 유학을 가르치려고 세운 국가 교육 기관은?', '국학', '', '사실'],
+  ],
+  go1: [
+    ['918년 고려를 세운 사람은?', '왕건', '태조,태조 왕건', '사실'],
+    ['광종이 억울하게 노비가 된 사람을 다시 양인으로 돌려준 법은?', '노비안검법', '', '사실'],
+    ['광종 때 처음 실시된, 시험으로 관리를 뽑는 제도는?', '과거제', '과거,과거 제도', '사실'],
+    ['성종에게 시무 28조를 올린 유학자는?', '최승로', '', '사실'],
+    ['거란 장수 소손녕과 담판을 벌여 강동 6주를 얻어 낸 사람은?', '서희', '', '사실'],
+    ['거란의 3차 침입 때 귀주에서 크게 이긴 장군은?', '강감찬', '', '사실'],
+    ['윤관이 여진을 정벌하려고 만든 특수 부대는?', '별무반', '', '사실'],
+    ['서경으로 수도를 옮기자고 주장하다 난을 일으킨 승려는?', '묘청', '', '사실'],
+    ['김부식이 쓴, 지금 남아 있는 가장 오래된 우리 역사책은?', '삼국사기', '', '자료'],
+  ],
+  go2: [
+    ['1170년 무신들이 문신 중심 정치에 반발해 일으킨 사건은?', '무신 정변', '무신정변,무신의 난', '사실'],
+    ['최충헌의 노비로, 신분 해방을 꿈꾸며 봉기를 계획한 사람은?', '만적', '', '사실'],
+    ['몽골에 끝까지 맞서 진도와 제주도로 옮겨 가며 싸운 부대는?', '삼별초', '', '사실'],
+    ['부처의 힘으로 몽골을 물리치려는 바람을 담아 만든 대장경은?', '팔만대장경', '재조대장경,고려대장경', '원인·결과'],
+    ['원 간섭기에 원의 힘을 등에 업고 권력을 누린 지배층은?', '권문세족', '', '사실'],
+    ['쌍성총관부를 공격해 철령 이북 땅을 되찾은 고려의 왕은?', '공민왕', '', '사실'],
+    ['지금 남아 있는 세계에서 가장 오래된 금속 활자본은?', '직지심체요절', '직지,백운화상초록불조직지심체요절', '자료'],
+    ['일연이 쓴 역사책으로 단군 이야기가 실려 있는 책은?', '삼국유사', '', '비교'],
+    ['요동 정벌에 나섰던 이성계가 군대를 돌려 권력을 잡은 사건은?', '위화도 회군', '위화도회군', '사실'],
+  ],
+  jo1: [
+    ['1392년 조선을 세운 사람은?', '이성계', '태조,태조 이성계', '사실'],
+    ['조선이 수도로 정한 곳은?', '한양', '한성,서울', '사실'],
+    ['세종이 백성을 위해 만든 문자는?', '훈민정음', '한글', '사실'],
+    ['세종 때 만들어진, 비의 양을 재는 기구는?', '측우기', '', '사실'],
+    ['성종 때 완성된 조선의 기본 법전은?', '경국대전', '', '사실'],
+    ['조선 시대 왕마다 재위 기간의 일을 기록한 책으로 세계 기록 유산인 것은?', '조선왕조실록', '실록', '자료'],
+    ['1592년 일본이 조선을 침략한 전쟁은?', '임진왜란', '', '사실'],
+    ['한산도 대첩을 승리로 이끈 장군은?', '이순신', '', '사실'],
+    ['성리학을 공부하며 지방에서 서원을 세우고 힘을 키운 세력은?', '사림', '', '사실'],
+    ['양반·중인·상민·천민 가운데 노비가 속한 신분은?', '천민', '', '비교'],
+  ],
+  jo2: [
+    ['1636년 청이 조선을 침략한 전쟁은?', '병자호란', '', '사실'],
+    ['공납을 특산물 대신 쌀 등으로 내게 한 제도는?', '대동법', '', '원인·결과'],
+    ['영조가 붕당의 다툼을 줄이려고 펼친 정책은?', '탕평책', '탕평,탕평 정치', '사실'],
+    ['정조가 세운 왕실 도서관 겸 정책 연구 기관은?', '규장각', '', '사실'],
+    ['정조가 수원에 쌓은 성은?', '수원 화성', '화성', '사실'],
+    ['『목민심서』를 쓴 실학자는?', '정약용', '다산,다산 정약용', '사실'],
+    ['김홍도와 신윤복이 서민의 생활 모습을 그린 그림 갈래는?', '풍속화', '', '자료'],
+    ['1811년 평안도 차별에 반발해 일어난 봉기는?', '홍경래의 난', '홍경래난,홍경래 난', '원인·결과'],
+    ['최제우가 "사람이 곧 하늘"이라는 생각을 바탕으로 만든 종교는?', '동학', '', '사실'],
+    ['부유한 농민·상인이 양반 신분을 사들이면서 조선 후기에 흔들린 것은?', '신분 제도', '신분제,신분 질서', '원인·결과'],
+    ['세도 정치 때 문란해진 전정·군정·환곡을 한꺼번에 부르는 말은?', '삼정', '삼정의 문란', '사실'],
+  ],
+  mod: [
+    ['1876년 일본과 맺은 우리나라 최초의 근대적 조약은?', '강화도 조약', '강화도조약,조일수호조규', '사실'],
+    ['흥선 대원군이 서양과 교류하지 않겠다는 뜻으로 전국에 세운 비석은?', '척화비', '', '자료'],
+    ['1884년 김옥균 등 급진 개화파가 일으킨 정변은?', '갑신정변', '', '사실'],
+    ['1894년 전봉준이 이끈 농민들의 운동은?', '동학 농민 운동', '동학농민운동,동학 농민 혁명', '사실'],
+    ['1897년 고종이 선포한 새 나라 이름은?', '대한 제국', '대한제국', '사실'],
+    ['서재필 등이 만들고 독립문을 세운 단체는?', '독립 협회', '독립협회', '사실'],
+    ['1905년 일본이 대한 제국의 외교권을 빼앗은 조약은?', '을사늑약', '을사조약', '사실'],
+    ['일본에 진 빚을 갚아 주권을 지키자며 1907년에 벌인 운동은?', '국채 보상 운동', '국채보상운동', '원인·결과'],
+    ['1909년 하얼빈에서 이토 히로부미를 처단한 사람은?', '안중근', '', '사실'],
+  ],
+};
+function bankKeysFor(era) {
+  const n = String(era).replace(/\s/g, '');
+  if (/선사|고조선|여러나라|구석기|신석기|청동기/.test(n)) return ['pre'];
+  if (/남북국|통일신라|발해/.test(n)) return ['nb'];
+  if (/삼국|가야|고구려|백제/.test(n)) return ['three'];
+  if (/고려전기/.test(n)) return ['go1'];
+  if (/고려후기/.test(n)) return ['go2'];
+  if (/고려/.test(n)) return ['go1', 'go2'];
+  if (/근대|개항|대한제국|개화/.test(n)) return ['mod'];
+  if (/조선전기/.test(n)) return ['jo1'];
+  if (/조선후기/.test(n)) return ['jo2'];
+  if (/조선/.test(n)) return ['jo1', 'jo2'];
+  return Object.keys(BANK);
+}
+function bankFor(era) {
+  const out = [];
+  for (const k of bankKeysFor(era)) for (const r of BANK[k]) out.push({ q: r[0], a: r[1], alts: r[2], type: r[3] });
+  return out;
+}
+
+// ===== 공통 상수·도구 =====
+const ST = {
+  king: { key: 'king', label: '왕', hanja: '王', pts: 10 },
+  commoner: { key: 'commoner', label: '평민', hanja: '民', pts: 5 },
+  slave: { key: 'slave', label: '노비', hanja: '奴', pts: -7 },
+};
+const TYPES = ['사실', '원인·결과', '비교', '자료'];
+const TYPE_HINT = {
+  '사실': '누가·언제·무엇을 묻는 문제',
+  '원인·결과': '왜 그랬는지, 그래서 어떻게 됐는지 묻는 문제',
+  '비교': '두 나라·인물·제도의 같은 점/다른 점',
+  '자료': '유물·사료·그림을 설명하고 무엇인지 묻는 문제',
+};
+const ERA_PRESETS = {
+  4: ['삼국', '남북국(통일 신라·발해)', '고려', '조선'],
+  5: ['삼국', '남북국(통일 신라·발해)', '고려', '조선 전기', '조선 후기'],
+  6: ['선사·고조선·여러 나라', '삼국', '남북국(통일 신라·발해)', '고려', '조선 전기', '조선 후기'],
+  7: ['선사·고조선·여러 나라', '삼국', '남북국(통일 신라·발해)', '고려 전기', '고려 후기', '조선 전기', '조선 후기'],
+  8: ['선사·고조선·여러 나라', '삼국', '남북국(통일 신라·발해)', '고려 전기', '고려 후기', '조선 전기', '조선 후기', '근대(개항기)'],
+};
+const DEFAULT_SETTINGS = {
+  teamCount: 6, cardsPerTeam: 6, writeSec: 300, battleSec: 480, cap: 2, tries: 2, maxAtk: 2,
+  maxTeamSize: 6, mode: 'seat', liveScores: false, autoFill: true, swapAtk: true, starBonus: 3,
+  eras: ERA_PRESETS[6].slice(),
+};
+const PEER_PREFIX = 'h3s-wonchon-v1-';
+const LOCK_MS = 120000, JUDGE_MS = 20000, PROBE_MS = 20000;
+// 떠보기 반응: imp = 이 반응이 '네 예상이 맞다'는 뜻이면 true, 아니라는 뜻이면 false, 애매하면 null
+const REACTS = {
+  yes: { t: '헉, 어떻게 알았어?!', imp: true },
+  no: { t: '절대 아니야~', imp: false },
+  hmm: { t: '글쎄~ 풀어 보면 알겠지', imp: null },
+  laugh: { t: '풉, 그걸 믿어?', imp: false },
+};
+
+function statusDist(n) {
+  const k = Math.max(1, Math.round(n * 0.2)), c = Math.max(1, Math.round(n * 0.3));
+  const out = [];
+  for (let i = 0; i < k; i++) out.push('king');
+  for (let i = 0; i < c; i++) out.push('commoner');
+  while (out.length < n) out.push('slave');
+  return out.slice(0, n);
+}
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+function uid(n = 10) { const a = 'abcdefghjkmnpqrstuvwxyz23456789'; let s = ''; for (let i = 0; i < n; i++) s += a[Math.floor(Math.random() * a.length)]; return s; }
+function shuffle(arr) { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function fmtTime(ms) { ms = Math.max(0, ms); const s = Math.ceil(ms / 1000); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
+function norm(s) { return String(s || '').toLowerCase().replace(/[\s.,·!?'"`()\[\]{}~\-_/:;「」『』<>]/g, ''); }
+function answerSet(a, alts) {
+  const set = new Set();
+  const add = x => { const n = norm(x); if (n) set.add(n); };
+  add(a);
+  String(a || '').split(/[,/|()]/).forEach(add);
+  String(alts || '').split(/[,/|]/).forEach(add);
+  return set;
+}
+function lev(a, b) {
+  const m = a.length, n = b.length; if (!m) return n; if (!n) return m;
+  let prev = Array.from({ length: n + 1 }, (_, j) => j);
+  for (let i = 1; i <= m; i++) {
+    const cur = [i];
+    for (let j = 1; j <= n; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    prev = cur;
+  }
+  return prev[n];
+}
+// 'correct' | 'judge'(수비 모둠 판정 필요) | 'wrong'
+function checkAnswer(text, card) {
+  const n = norm(text); if (!n) return 'wrong';
+  const set = answerSet(card.a, card.alts);
+  if (set.has(n)) return 'correct';
+  for (const v of set) {
+    if (v.length >= 2 && n.length >= 2 && (v.includes(n) || n.includes(v))) return 'judge';
+    if (1 - lev(n, v) / Math.max(n.length, v.length) >= 0.5) return 'judge';
+  }
+  return 'wrong';
+}
+function josa(word, a, b) { const c = String(word).charCodeAt(String(word).length - 1); if (c < 0xac00 || c > 0xd7a3) return a; return (c - 0xac00) % 28 ? a : b; }
+
+// ===== 호스트(교사 기기) 게임 엔진: 모든 판정은 여기서 =====
+class Host {
+  constructor({ code, settings, saved, timeScale = 1 }) {
+    this.timeScale = timeScale;
+    this.listeners = new Set();
+    this.st = saved || {
+      v: 1, code, phase: 'lobby', round: 1, paused: false, endsAt: 0, remain: 0, locked: false, revealed: false,
+      settings: JSON.parse(JSON.stringify(settings || DEFAULT_SETTINGS)),
+      teams: [], players: {}, cards: {}, atk: {}, judge: [], feed: [], refl: {}, notice: {}, board: null, usedBank: [], seq: 1, rounds: [],
+    };
+    if (!saved) this.st.teams = this.makeTeams(this.st.settings.teamCount);
+    if (!this.st.hostId) this.st.hostId = uid(8);
+    this.transport = null;
+    this._dirty = false;
+    this._timer = setInterval(() => this.tick(), 250);
+  }
+  destroy() { clearInterval(this._timer); clearTimeout(this._pubT); }
+  makeTeams(n) { return Array.from({ length: n }, (_, i) => ({ id: i, name: (i + 1) + '모둠', bonus: 0 })); }
+  dur(sec) { return sec * 1000 / this.timeScale; }
+  get s() { return this.st.settings; }
+  eraIdx(tid, round = this.st.round) { const E = this.s.eras.length || 1; return (tid + round - 1) % E; }
+  eraName(tid, round) { return this.s.eras[this.eraIdx(tid, round)] || '시대'; }
+  teamName(tid) { return (this.st.teams[tid] || {}).name || (tid + 1) + '모둠'; }
+  members(tid) { return Object.entries(this.st.players).filter(([, p]) => p.team === tid && !p.kicked).map(([pid, p]) => ({ pid, ...p })); }
+  roundCards(tid, round = this.st.round) { return Object.values(this.st.cards).filter(c => c.round === round && (tid == null || c.team === tid)); }
+  feed(text, kind = '') { this.st.feed.push({ id: this.st.seq++, at: Date.now(), text, kind }); if (this.st.feed.length > 40) this.st.feed.shift(); }
+  notify(pid, text, kind = 'info') { this.st.notice[pid] = { text, kind, id: this.st.seq++ }; }
+  markDirty() { this._dirty = true; if (!this._pubT) this._pubT = setTimeout(() => { this._pubT = null; this.publish(); }, 120); }
+  onChange(fn) { this.listeners.add(fn); return () => this.listeners.delete(fn); }
+  save() { try { localStorage.setItem('h3s_host', JSON.stringify({ at: Date.now(), kind: this.kind || 'peer', st: this.st })); } catch (e) { } }
+
+  // ----- 점수 -----
+  roundScore(tid, round = this.st.round) {
+    let s = 0; for (const c of Object.values(this.st.cards)) if (c.round === round && c.taken && c.taken.team === tid) s += ST[c.status].pts; return s;
+  }
+  starBonus(tid) { let n = 0; for (const c of Object.values(this.st.cards)) if (c.team === tid && c.star) n++; return n * (this.s.starBonus || 0); }
+  boardNow(roundsUpTo) {
+    return this.st.teams.map(t => {
+      const rs = []; for (let r = 1; r <= roundsUpTo; r++) rs.push(this.roundScore(t.id, r));
+      const total = rs.reduce((a, b) => a + b, 0) + (t.bonus || 0) + this.starBonus(t.id);
+      return { id: t.id, name: t.name, rounds: rs, bonus: t.bonus || 0, star: this.starBonus(t.id), total };
+    });
+  }
+  refreshBoard() {
+    const st = this.st; const upto = (st.phase === 'result' && st.revealed) || st.phase === 'wrap' ? st.round : st.round - 1;
+    st.board = upto >= 1 ? this.boardNow(upto) : null;
+  }
+  defenseCount(tid, round = this.st.round) { return this.roundCards(tid, round).reduce((a, c) => a + (c.blocked || 0), 0); }
+
+  // ----- 경로(시대 순서대로 돌기) -----
+  routeFor(pid) {
+    const p = this.st.players[pid]; if (!p) return [];
+    const order = this.st.teams.map(t => t.id).sort((a, b) => this.eraIdx(a) - this.eraIdx(b) || a - b);
+    const pos = order.indexOf(p.team);
+    const others = []; for (let i = 1; i < order.length; i++) others.push(order[(pos + i) % order.length]);
+    const atks = this.members(p.team).filter(m => m.role === 'attack').map(m => m.pid).sort();
+    const k = Math.max(0, atks.indexOf(pid));
+    const off = k === 0 ? 0 : Math.floor(others.length / 2) * (k % 2) + Math.floor(k / 2);
+    return others.slice(off % (others.length || 1)).concat(others.slice(0, off % (others.length || 1)));
+  }
+  newAtk(pid) { return { route: this.routeFor(pid), idx: 0, lo: [], cur: null, tried: {}, last: null }; }
+  takenFrom(attTeam, defTeam) { return this.roundCards(defTeam).filter(c => c.taken && c.taken.team === attTeam).length; }
+
+  // ----- 단계 전환(교사만) -----
+  setTimer(sec) { this.st.endsAt = Date.now() + this.dur(sec); this.st.remain = this.dur(sec); this.st.paused = false; }
+  pause() { const st = this.st; if (st.paused || !st.endsAt) return; st.remain = Math.max(0, st.endsAt - Date.now()); st.paused = true; this.feed('⏸ 선생님이 잠시 멈췄어요'); this.markDirty(); }
+  resume() { const st = this.st; if (!st.paused) return; st.endsAt = Date.now() + st.remain; st.paused = false; this.feed('▶ 다시 시작!'); this.markDirty(); }
+  addTime(sec) { const st = this.st; if (st.paused) st.remain += this.dur(sec); else if (st.endsAt) st.endsAt = Math.max(st.endsAt, Date.now()) + this.dur(sec); if (st.phase === 'write' && st.locked) st.locked = false; this.markDirty(); }
+  startWrite() {
+    const st = this.st; st.phase = 'write'; st.locked = false; st.revealed = false;
+    for (const t of st.teams) {
+      if (this.roundCards(t.id).length) continue;
+      statusDist(this.s.cardsPerTeam).forEach((status, i) => {
+        const id = 'c' + st.round + '_' + t.id + '_' + i;
+        st.cards[id] = { id, team: t.id, round: st.round, era: this.eraName(t.id), eraIdx: this.eraIdx(t.id), slot: i, status, q: '', a: '', alts: '', hint: '', type: '사실', writer: null, writeAt: 0, author: null, authorName: '', auto: false, taken: null, lock: null, lockAt: 0, fails: 0, blocked: 0, wrong: [], star: false, no: i + 1 };
+      });
+    }
+    this.setTimer(this.s.writeSec);
+    this.feed('✏️ ' + st.round + '판 출제 시작! 우리 모둠 시대의 문제를 만들어요', 'big');
+    this.markDirty();
+  }
+  lockWrite() { this.st.locked = true; this.st.endsAt = 0; this.feed('🔒 출제 마감!', 'big'); this.markDirty(); }
+  fillFromBank(card) {
+    const used = new Set(this.st.usedBank);
+    const pool = bankFor(card.era).filter(b => !used.has(b.q));
+    const roundQs = new Set(this.roundCards().map(c => c.q));
+    const cand = pool.filter(b => !roundQs.has(b.q));
+    const pick = (cand.length ? cand : bankFor(card.era))[Math.floor(Math.random() * (cand.length || bankFor(card.era).length))];
+    if (!pick) return false;
+    Object.assign(card, { q: pick.q, a: pick.a, alts: pick.alts, hint: '', type: pick.type, auto: true, author: null, authorName: '예시 문제' });
+    this.st.usedBank.push(pick.q); return true;
+  }
+  startBattle() {
+    const st = this.st;
+    for (const c of this.roundCards()) {
+      c.writer = null;
+      if (!c.q || !c.a) { if (this.s.autoFill) this.fillFromBank(c); else delete st.cards[c.id]; }
+    }
+    for (const t of st.teams) shuffle(this.roundCards(t.id)).forEach((c, i) => { c.no = i + 1; });
+    // 공격수 자동 보충: 스스로 수비를 고른 학생은 건드리지 않고, 역할을 안 고른 학생만 채운다
+    for (const t of st.teams) {
+      const ms = this.members(t.id); if (!ms.length) continue;
+      const need = Math.min(this.s.maxAtk, Math.max(1, ms.length - 1));
+      const nAtk = () => this.members(t.id).filter(m => m.role === 'attack').length;
+      const undecided = shuffle(ms.filter(m => !m.role)).sort((a, b) => (a.past || []).includes('attack') - (b.past || []).includes('attack'));
+      for (const m of undecided) { if (nAtk() >= need) break; st.players[m.pid].role = 'attack'; this.notify(m.pid, '역할을 안 골라서 공격수로 정해졌어요. 공방전 중에도 바꿀 수 있어요', 'warn'); }
+      if (nAtk() === 0) { const m = shuffle(ms)[0]; st.players[m.pid].role = 'attack'; this.notify(m.pid, '우리 모둠에 공격수가 없어서 너를 공격수로 정했어요. 친구와 바꿔도 돼요', 'warn'); }
+      for (const m of this.members(t.id)) if (m.role !== 'attack') st.players[m.pid].role = 'defend';
+    }
+    st.atk = {}; st.atkOff = {};
+    for (const [pid, p] of Object.entries(st.players)) if (p.role === 'attack' && !p.kicked) st.atk[pid] = this.newAtk(pid);
+    st.probes = (st.probes || []).filter(x => x.round !== st.round);
+    st.judge = []; st.phase = 'battle'; st.locked = true;
+    this.setTimer(this.s.battleSec);
+    this.feed('⚔️ 공방전 시작! 공격수는 시대 순서대로 다른 모둠을 찾아가요', 'big');
+    this.markDirty();
+  }
+  endBattle() {
+    const st = this.st;
+    for (const c of this.roundCards()) c.lock = null;
+    for (const a of Object.values(st.atk)) a.cur = null;
+    for (const x of st.probes || []) if (!x.react) x.react = 'none';
+    st.judge = []; st.phase = 'result'; st.endsAt = 0; st.revealed = false;
+    st.rounds[st.round - 1] = { round: st.round, scores: st.teams.map(t => this.roundScore(t.id)) };
+    this.feed('🏁 ' + st.round + '판 끝! 결과 발표를 기다려요', 'big');
+    this.markDirty();
+  }
+  reveal() { this.st.revealed = true; this.refreshBoard(); this.feed('📣 점수 공개!', 'big'); this.markDirty(); }
+  nextRound() {
+    const st = this.st; if (!st.revealed) this.reveal();
+    st.round += 1; st.phase = 'lobby'; st.revealed = false; st.atk = {}; st.atkOff = {}; st.judge = []; st.endsAt = 0;
+    for (const p of Object.values(st.players)) { p.past = (p.past || []).concat(p.role ? [p.role] : []); p.role = null; }
+    this.refreshBoard();
+    this.feed('🔄 ' + st.round + '판 준비: 모둠마다 시대가 한 칸씩 바뀌었어요. 공격수·수비수도 바꿔요!', 'big');
+    this.markDirty();
+  }
+  wrap() { const st = this.st; if (st.phase === 'battle') this.endBattle(); st.revealed = true; st.phase = 'wrap'; st.endsAt = 0; this.refreshBoard(); this.feed('📝 정리 활동', 'big'); this.markDirty(); }
+  // ----- 교사 편집 권한 -----
+  editCard(cid, f) { const c = this.st.cards[cid]; if (!c) return; for (const k of ['q', 'a', 'alts', 'type', 'hint']) if (f[k] != null) c[k] = String(f[k]).slice(0, k === 'hint' ? 40 : 200); if (f.q != null) { c.auto = false; if (!c.authorName) c.authorName = '선생님'; } this.markDirty(); }
+  clearCard(cid) { const c = this.st.cards[cid]; if (!c || c.taken) return; Object.assign(c, { q: '', a: '', alts: '', hint: '', auto: false, author: null, authorName: '' }); if (this.st.phase === 'battle') { if (!this.fillFromBank(c)) delete this.st.cards[cid]; } this.markDirty(); }
+  toggleStar(cid) { const c = this.st.cards[cid]; if (!c) return; c.star = !c.star; this.refreshBoard(); this.markDirty(); }
+  bonus(tid, d) { const t = this.st.teams[tid]; if (!t) return; t.bonus = (t.bonus || 0) + d; this.refreshBoard(); this.markDirty(); }
+  movePlayer(pid, tid) { const p = this.st.players[pid]; if (!p) return; if (this.st.atk[pid]) { this.releaseCur(pid); delete this.st.atk[pid]; } if (this.st.atkOff) delete this.st.atkOff[pid]; p.team = tid; p.role = this.st.phase === 'battle' ? 'defend' : null; this.markDirty(); }
+  kick(pid) { const p = this.st.players[pid]; if (!p) return; this.releaseCur(pid); delete this.st.atk[pid]; p.kicked = true; this.markDirty(); }
+  restorePlayer(pid) { const p = this.st.players[pid]; if (p) { p.kicked = false; this.markDirty(); } }
+  updateSettings(ns) {
+    const st = this.st; const old = st.settings; st.settings = Object.assign({}, old, ns);
+    if (ns.teamCount && ns.teamCount !== st.teams.length) {
+      const n = ns.teamCount; const teams = this.makeTeams(n);
+      for (let i = 0; i < Math.min(n, st.teams.length); i++) teams[i] = st.teams[i];
+      st.teams = teams;
+      for (const p of Object.values(st.players)) if (p.team >= n) p.team = p.team % n;
+    }
+    this.refreshBoard(); this.markDirty();
+  }
+  connected(pid, on) { const p = this.st.players[pid]; if (p && p.on !== on) { p.on = on; this.markDirty(); } this._online = this._online || new Set(); on ? this._online.add(pid) : this._online.delete(pid); }
+  setOnline(list) { const set = new Set(list); for (const [pid, p] of Object.entries(this.st.players)) { const on = set.has(pid); if (p.on !== on) { p.on = on; this.markDirty(); } } }
+
+  // ----- 역할 바꾸기 (학생: 규칙 확인 / 교사: force) -----
+  setRole(pid, role, force) {
+    const st = this.st, s = this.s, p = st.players[pid]; if (!p || p.kicked) return '없는 학생이에요';
+    if (p.role === role) return '';
+    if (role === 'attack' && !force) {
+      const ms = this.members(p.team);
+      if (ms.filter(m => m.role === 'attack' && m.pid !== pid).length >= s.maxAtk) return '공격수는 모둠당 ' + s.maxAtk + '명까지예요. 공격수 친구가 먼저 수비로 바꿔야 해요';
+      if (s.swapAtk && (p.past || []).includes('attack') && ms.filter(m => !(m.past || []).includes('attack')).length >= s.maxAtk) return '지난 판 공격수는 이번 판엔 수비! 친구에게 기회를 줘요';
+    }
+    if (st.phase === 'battle') {
+      const at = st.atk[pid];
+      if (role === 'defend' && at) {
+        if (at.cur && !force) return '도전 중인 카드를 먼저 끝내거나 내려놓아요';
+        this.releaseCur(pid); st.atkOff = st.atkOff || {}; st.atkOff[pid] = at; delete st.atk[pid];
+      }
+      if (role === 'attack') {
+        st.atkOff = st.atkOff || {};
+        st.atk[pid] = st.atkOff[pid] || this.newAtk(pid); delete st.atkOff[pid];
+      }
+      this.feed('🔄 ' + this.teamName(p.team) + ' ' + p.name + ' → ' + (role === 'attack' ? '공격수' : '수비수'));
+    }
+    p.role = role;
+    return '';
+  }
+
+  // ----- 학생 동작 처리 -----
+  releaseCur(pid) { const a = this.st.atk[pid]; if (a && a.cur) { const c = this.st.cards[a.cur.cid]; if (c && c.lock === pid) c.lock = null; this.st.judge = this.st.judge.filter(j => j.pid !== pid); for (const x of this.st.probes || []) if (x.pid === pid && !x.react) x.react = 'left'; a.cur = null; } }
+  handle(pid, a) {
+    try { this._handle(String(pid), a || {}); } catch (e) { console.error(e); }
+    this.markDirty();
+  }
+  _handle(pid, a) {
+    const st = this.st, s = this.s; const p = st.players[pid];
+    if (a.t === 'hello') { if (p) p.on = true; return; }
+    if (a.t === 'join') {
+      const name = String(a.name || '').trim().slice(0, 12); const tid = Number(a.team);
+      if (!name) return this.notify(pid, '이름을 적어 주세요', 'warn');
+      if (!(tid >= 0 && tid < st.teams.length)) return this.notify(pid, '모둠을 골라 주세요', 'warn');
+      if (p && p.kicked) return this.notify(pid, '선생님이 내보낸 기기예요. 선생님께 말씀드려요', 'warn');
+      if (p && p.team === tid) { p.name = name; p.on = true; return; }
+      if (p && st.phase === 'battle' && p.role === 'attack') return this.notify(pid, '공방전 중에는 공격수가 모둠을 바꿀 수 없어요', 'warn');
+      if (this.members(tid).length >= s.maxTeamSize) return this.notify(pid, this.teamName(tid) + '은 자리가 꽉 찼어요', 'warn');
+      if (p) { p.name = name; p.team = tid; p.role = st.phase === 'battle' ? 'defend' : null; p.on = true; }
+      else st.players[pid] = { name, team: tid, role: st.phase === 'battle' ? 'defend' : null, on: true, past: [], joinedAt: Date.now() };
+      this.feed('👋 ' + name + ' → ' + this.teamName(tid));
+      return;
+    }
+    if (!p || p.kicked) return;
+    if (a.t === 'role') {
+      if (!['lobby', 'write', 'battle'].includes(st.phase)) return this.notify(pid, '지금은 역할을 바꿀 수 없어요', 'warn');
+      const why = this.setRole(pid, a.role === 'attack' ? 'attack' : 'defend', false);
+      if (why) this.notify(pid, why, 'warn');
+      return;
+    }
+    if (a.t === 'claim' || a.t === 'save' || a.t === 'release') {
+      const c = st.cards[a.cid];
+      if (!c || c.team !== p.team || c.round !== st.round) return;
+      if (st.phase !== 'write' || st.locked) return this.notify(pid, '출제 시간이 아니에요', 'warn');
+      const busy = c.writer && c.writer !== pid && st.players[c.writer] && st.players[c.writer].on !== false && Date.now() - c.writeAt < 120000;
+      if (a.t === 'release') { if (c.writer === pid) c.writer = null; return; }
+      if (busy) return this.notify(pid, (st.players[c.writer].name) + '이(가) 이 카드를 쓰고 있어요', 'warn');
+      if (a.t === 'claim') { c.writer = pid; c.writeAt = Date.now(); return; }
+      const hint = String(a.hint || '').trim().slice(0, 40); const q = String(a.q || '').trim().slice(0, 200), ans = String(a.a || '').trim().slice(0, 40), alts = String(a.alts || '').trim().slice(0, 80);
+      if (q.length < 5) return this.notify(pid, '문제를 조금 더 자세히 써 주세요 (5글자 이상)', 'warn');
+      if (!ans) return this.notify(pid, '정답을 써 주세요', 'warn');
+      Object.assign(c, { q, a: ans, alts, hint, type: TYPES.includes(a.type) ? a.type : '사실', author: pid, authorName: p.name, writer: null, auto: false });
+      this.notify(pid, '저장했어요! (' + ST[c.status].label + ' 카드)', 'ok');
+      return;
+    }
+    if (a.t === 'refl') {
+      const text = String(a.text || '').trim().slice(0, 120); if (!text) return;
+      st.refl[pid] = { name: p.name, team: p.team, text, at: Date.now() }; this.notify(pid, '고마워요! 선생님 화면에 올라갔어요', 'ok'); return;
+    }
+    if (a.t === 'judge') return this.judge(pid, a.jid, !!a.ok);
+    if (a.t === 'react') {
+      const x = (st.probes || []).find(y => y.id === a.id); if (!x || x.react) return;
+      const c = st.cards[x.cid]; if (!c || p.team !== x.team || (p.role === 'attack' && c.author !== pid)) return this.notify(pid, '우리 모둠 수비수만 반응할 수 있어요', 'warn');
+      if (!REACTS[a.r]) return;
+      x.react = a.r; x.by = p.name; x.rat = Date.now();
+      const ap = st.players[x.pid] || {};
+      this.feed('🎭 ' + ap.name + ': "' + ST[x.guess].label + ' 카드지?" → ' + this.teamName(x.team) + ' ' + p.name + ': "' + REACTS[a.r].t + '"', 'probe');
+      return;
+    }
+    // ----- 공방전 동작 -----
+    const at = st.atk[pid];
+    if (st.phase !== 'battle' || !at) return this.notify(pid, '지금은 공격할 수 없어요', 'warn');
+    if (st.paused) return this.notify(pid, '선생님이 잠시 멈췄어요', 'warn');
+    const target = at.route[at.idx];
+    if (a.t === 'next') { this.releaseCur(pid); if (at.route.length) at.idx = (at.idx + 1) % at.route.length; at.last = null; return; }
+    if (a.t === 'cancel') { this.releaseCur(pid); return; }
+    if (a.t === 'open') {
+      const c = st.cards[a.cid];
+      if (!c || c.round !== st.round) return;
+      if (at.cur) return this.notify(pid, '먼저 지금 문제를 끝내요', 'warn');
+      if (c.team !== target) return this.notify(pid, '지금 방문할 모둠은 ' + this.teamName(target) + '이에요', 'warn');
+      if (at.lo.includes(c.team)) return this.notify(pid, '이 모둠에서는 기회를 다 썼어요. 다음 모둠으로!', 'warn');
+      if (c.taken) return this.notify(pid, '이미 누가 가져간 카드예요', 'warn');
+      if (this.takenFrom(p.team, c.team) >= s.cap) return this.notify(pid, '우리 모둠은 이 모둠에서 이미 ' + s.cap + '장을 가져갔어요. 다음 모둠으로!', 'warn');
+      if (c.lock && c.lock !== pid && Date.now() - c.lockAt < LOCK_MS / this.timeScale) return this.notify(pid, (st.players[c.lock] || {}).name + '이(가) 도전 중인 카드예요', 'warn');
+      if ((at.tried[c.id] || 0) >= s.tries) return this.notify(pid, '이 카드는 기회를 다 썼어요', 'warn');
+      c.lock = pid; c.lockAt = Date.now(); at.cur = { cid: c.id, state: 'answer' }; at.last = null;
+      return;
+    }
+    if (a.t === 'probe') {
+      if (!at.cur || !ST[a.guess]) return;
+      const c = st.cards[at.cur.cid]; if (!c) return;
+      st.probes = st.probes || [];
+      if (st.probes.some(x => x.pid === pid && x.cid === c.id)) return this.notify(pid, '이 카드는 이미 떠봤어요', 'warn');
+      st.probes.push({ id: 'pr' + (st.seq++), round: st.round, pid, cid: c.id, team: c.team, guess: a.guess, at: Date.now(), react: null, by: '' });
+      return;
+    }
+    if (a.t === 'answer') {
+      if (!at.cur || at.cur.state !== 'answer') return;
+      const c = st.cards[at.cur.cid]; if (!c || c.taken) { this.releaseCur(pid); return; }
+      const text = String(a.text || '').trim().slice(0, 40); if (!text) return;
+      const r = checkAnswer(text, c);
+      if (r === 'correct') return this.capture(pid, c, text);
+      if (r === 'judge') { at.cur.state = 'judging'; st.judge.push({ id: 'j' + (st.seq++), pid, cid: c.id, team: c.team, text, at: Date.now() }); c.lockAt = Date.now(); return; }
+      return this.miss(pid, c, text);
+    }
+  }
+  judge(by, jid, ok) {
+    const st = this.st; const j = st.judge.find(x => x.id === jid); if (!j) return;
+    if (by !== 'teacher') { const p = st.players[by]; if (!p || p.team !== j.team || p.role === 'attack') return; }
+    st.judge = st.judge.filter(x => x.id !== jid);
+    const c = st.cards[j.cid]; const at = st.atk[j.pid]; if (!c || !at || !at.cur || at.cur.cid !== c.id) return;
+    if (ok && !c.taken) this.capture(j.pid, c, j.text, by === 'teacher' ? '선생님 판정' : '수비 모둠 인정'); else this.miss(j.pid, c, j.text);
+  }
+  capture(pid, c, text, how) {
+    const st = this.st, p = st.players[pid], at = st.atk[pid];
+    c.taken = { team: p.team, pid, name: p.name, text, at: Date.now(), how: how || '' }; c.lock = null;
+    at.cur = null; at.last = { cid: c.id, ok: true, status: c.status, id: st.seq++ };
+    const tag = this.s.liveScores ? ' [' + ST[c.status].label + ' ' + (ST[c.status].pts > 0 ? '+' : '') + ST[c.status].pts + ']' : '';
+    this.feed('🎴 ' + this.teamName(p.team) + ' ' + p.name + ', ' + this.teamName(c.team) + '(' + c.era + ') 카드 획득!' + tag, 'take');
+  }
+  miss(pid, c, text) {
+    const st = this.st, p = st.players[pid], at = st.atk[pid];
+    c.fails++; c.wrong.push(text); if (c.wrong.length > 15) c.wrong.shift();
+    at.tried[c.id] = (at.tried[c.id] || 0) + 1;
+    const left = this.s.tries - at.tried[c.id];
+    if (left <= 0) {
+      c.lock = null; c.blocked = (c.blocked || 0) + 1; at.cur = null; if (!at.lo.includes(c.team)) at.lo.push(c.team);
+      at.last = { cid: c.id, ok: false, out: true, id: st.seq++ };
+      this.feed('🛡️ ' + this.teamName(c.team) + ' 수비 성공! ' + p.name + ' 탈락', 'def');
+    } else { at.cur.state = 'answer'; at.last = { cid: c.id, ok: false, left, id: st.seq++ }; c.lockAt = Date.now(); }
+  }
+  tick() {
+    const st = this.st, now = Date.now(); let ch = false;
+    if (!st.paused && st.endsAt && now >= st.endsAt) {
+      if (st.phase === 'write' && !st.locked) { this.lockWrite(); ch = true; }
+      else if (st.phase === 'battle') { this.endBattle(); ch = true; }
+      else { st.endsAt = 0; ch = true; }
+    }
+    if (st.phase === 'battle' && !st.paused) {
+      for (const c of this.roundCards()) if (c.lock && now - c.lockAt > LOCK_MS / this.timeScale && !st.judge.some(j => j.cid === c.id)) {
+        const who = c.lock; this.releaseCur(who); this.notify(who, '시간이 지나 카드를 내려놓았어요', 'warn'); ch = true;
+      }
+      for (const x of st.probes || []) if (!x.react && now - x.at > PROBE_MS / this.timeScale) { x.react = 'none'; ch = true; }
+      for (const j of st.judge.slice()) if (now - j.at > JUDGE_MS / this.timeScale) {
+        st.judge = st.judge.filter(x => x.id !== j.id); const c = st.cards[j.cid]; const at = st.atk[j.pid];
+        if (c && at && at.cur && at.cur.cid === c.id) { this.miss(j.pid, c, j.text); this.notify(j.pid, '수비 모둠이 인정하지 않아 오답으로 처리됐어요', 'warn'); }
+        ch = true;
+      }
+    }
+    if (ch) this.markDirty();
+  }
+
+  // ----- 화면에 보낼 정보(정답·신분은 해당 모둠에게만) -----
+  views() {
+    const st = this.st, s = this.s, ph = st.phase;
+    const showAll = ph === 'result' || ph === 'wrap';
+    const pub = {
+      code: st.code, phase: ph, round: st.round, paused: st.paused, endsAt: st.endsAt, remain: st.remain, locked: st.locked, revealed: st.revealed, now: Date.now(), ts: this.timeScale,
+      s: { mode: s.mode || 'move', cards: s.cardsPerTeam, cap: s.cap, tries: s.tries, maxAtk: s.maxAtk, live: s.liveScores, swap: s.swapAtk, maxTeam: s.maxTeamSize, star: s.starBonus },
+      eras: s.eras,
+      teams: st.teams.map(t => {
+        const rc = this.roundCards(t.id);
+        return { id: t.id, name: t.name, era: this.eraName(t.id), eraIdx: this.eraIdx(t.id), nextEra: this.eraName(t.id, st.round + 1), n: rc.length, written: rc.filter(c => c.q && c.a).length, left: rc.filter(c => !c.taken).length, got: Object.values(st.cards).filter(c => c.round === st.round && c.taken && c.taken.team === t.id).length, def: this.defenseCount(t.id), score: s.liveScores ? this.roundScore(t.id) : null };
+      }),
+      probes: (st.probes || []).filter(x => ph === 'wrap' || x.round === st.round).map(x => ({ id: x.id, r: x.round, pid: x.pid, cid: x.cid, team: x.team, guess: x.guess, react: x.react, by: x.by })),
+      players: {}, cards: [], atk: {}, judge: st.judge.map(j => ({ id: j.id, pid: j.pid, cid: j.cid, team: j.team, text: j.text, at: j.at })),
+      feed: st.feed.slice(-14), notice: st.notice, board: st.board, rounds: st.revealed || ph === 'wrap' ? st.rounds : st.rounds.slice(0, st.round - 1),
+      refl: ph === 'wrap' ? Object.values(st.refl).map(r => ({ name: r.name, team: r.team, text: r.text })) : [],
+    };
+    for (const [pid, p] of Object.entries(st.players)) if (!p.kicked) pub.players[pid] = { n: p.name, t: p.team, r: p.role, o: p.on !== false, past: p.past || [] };
+    for (const [pid, p] of Object.entries(st.players)) if (p.kicked) pub.players[pid] = { n: p.name, t: -1, r: null, o: false, kicked: true, past: [] };
+    if (ph === 'battle' || showAll) {
+      const list = showAll ? Object.values(st.cards).filter(c => ph === 'wrap' || c.round === st.round) : this.roundCards();
+      pub.cards = list.map(c => {
+        const o = { id: c.id, t: c.team, r: c.round, no: c.no, era: c.era, ei: c.eraIdx, q: c.q, h: c.hint || '', ty: c.type, tk: c.taken ? { t: c.taken.team, n: c.taken.name, p: c.taken.pid } : null, lk: c.lock, f: c.fails };
+        if (showAll) Object.assign(o, { a: c.a, st: c.status, au: c.authorName, auto: c.auto, star: c.star, wrong: c.wrong.slice(-5) });
+        return o;
+      }).sort((x, y) => x.r - y.r || x.t - y.t || x.no - y.no);
+      for (const [pid, a] of Object.entries(st.atk)) pub.atk[pid] = { route: a.route, idx: a.idx, lo: a.lo, cur: a.cur ? { cid: a.cur.cid, state: a.cur.state, tries: a.tried[a.cur.cid] || 0 } : null, tried: a.tried, last: a.last };
+    }
+    const privs = {};
+    for (const t of st.teams) {
+      const mine = this.roundCards(t.id).sort((x, y) => (ph === 'write' || ph === 'lobby' ? x.slot - y.slot : x.no - y.no));
+      privs[t.id] = {
+        cards: mine.map(c => ({ id: c.id, slot: c.slot, no: c.no, st: c.status, q: c.q, a: c.a, alts: c.alts, h: c.hint || '', au_id: c.author, ty: c.type, w: c.writer, wn: c.writer ? (st.players[c.writer] || {}).name : '', au: c.authorName, auto: c.auto, tk: c.taken ? { t: c.taken.team, n: c.taken.name } : null, lk: c.lock, f: c.fails, wrong: c.wrong.slice(-4) })),
+        got: Object.values(st.cards).filter(c => c.round === st.round && c.taken && c.taken.team === t.id).map(c => ({ id: c.id, q: c.q, a: c.a, st: c.status, from: c.team, era: c.era, by: c.taken.name })),
+        score: this.roundScore(t.id),
+      };
+    }
+    return { pub, privs };
+  }
+  publish() {
+    if (!this._dirty) return; this._dirty = false;
+    const v = this.views();
+    this.lastViews = v;
+    if (this.transport) try { this.transport.publish(v.pub, v.privs); } catch (e) { console.error(e); }
+    for (const fn of this.listeners) try { fn(v); } catch (e) { console.error(e); }
+    this.save();
+  }
+}
+
+// ===== 외부 라이브러리 불러오기 =====
+const LIBS = {
+  peer: ['https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js', 'https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js'],
+  qr: ['https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js', 'https://unpkg.com/qrcode-generator@1.4.4/qrcode.js'],
+  fbApp: ['https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js', 'https://cdn.jsdelivr.net/npm/firebase@10.12.2/firebase-app-compat.js'],
+  fbDb: ['https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js', 'https://cdn.jsdelivr.net/npm/firebase@10.12.2/firebase-database-compat.js'],
+};
+const _libP = {};
+function loadLib(name, test) {
+  if (test()) return Promise.resolve();
+  if (_libP[name]) return _libP[name];
+  _libP[name] = (async () => {
+    for (const url of LIBS[name]) {
+      try {
+        await new Promise((res, rej) => { const s = document.createElement('script'); s.src = url; s.async = true; s.onload = res; s.onerror = rej; document.head.appendChild(s); });
+        if (test()) return;
+      } catch (e) { }
+    }
+    delete _libP[name];
+    throw new Error('라이브러리를 불러오지 못했어요(' + name + '). 인터넷 연결을 확인해 주세요.');
+  })();
+  return _libP[name];
+}
+const loadPeer = () => loadLib('peer', () => typeof window.Peer === 'function');
+const loadQR = () => loadLib('qr', () => typeof window.qrcode === 'function');
+async function loadFirebase() {
+  await loadLib('fbApp', () => !!(window.firebase && window.firebase.initializeApp));
+  await loadLib('fbDb', () => !!(window.firebase && window.firebase.database));
+}
+function b64u(s) { return btoa(unescape(encodeURIComponent(s))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
+function unb64u(s) { s = s.replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; return decodeURIComponent(escape(atob(s))); }
+function parseFbConfig(text) {
+  const t = String(text || '');
+  const get = k => { const m = t.match(new RegExp(k + '\\s*["\']?\\s*:\\s*["\']([^"\']+)["\']')); return m ? m[1] : ''; };
+  const cfg = { apiKey: get('apiKey'), databaseURL: get('databaseURL'), projectId: get('projectId') };
+  if (!cfg.databaseURL) return null;
+  return cfg;
+}
+
+// ===== 1) 같은 화면 안(시뮬레이션) =====
+class MemHub {
+  constructor() { this.clients = new Set(); this.kind = 'mem'; this.last = null; }
+  async start(host) { this.host = host; }
+  publish(pub, privs) { this.last = { pub, privs }; for (const c of this.clients) c._deliver(); }
+  client(pid) { return new MemClient(this, pid); }
+  close() { }
+}
+class MemClient {
+  constructor(hub, pid) { this.hub = hub; this.pid = pid; this.cb = null; hub.clients.add(this); }
+  connect(code, cb, status) { this.cb = cb; status && status('ok'); setTimeout(() => this._deliver(), 0); }
+  _deliver() { const L = this.hub.last; if (!L || !this.cb) return; const p = L.pub.players[this.pid]; this.cb(L.pub, p && p.t >= 0 ? L.privs[p.t] : null); }
+  send(a) { setTimeout(() => this.hub.host.handle(this.pid, a), 0); }
+  close() { this.hub.clients.delete(this); this.cb = null; }
+}
+
+// ===== 2) PeerJS(WebRTC): 설치·가입 없이 바로 =====
+class PeerHost {
+  constructor(code) { this.code = code; this.conns = new Set(); this.kind = 'peer'; this.status = () => { }; }
+  async start(host) {
+    this.host = host; await loadPeer();
+    await new Promise((res, rej) => {
+      const peer = new Peer(PEER_PREFIX + this.code, Object.assign({ debug: 1 }, window.H3S_PEER_OPTS || {})); this.peer = peer; let opened = false;
+      peer.on('open', () => { opened = true; this.status('ok'); res(); });
+      peer.on('error', e => { if (!opened) { try { peer.destroy(); } catch (_) { } rej(e); } else if (e.type !== 'peer-unavailable') this.status('연결 문제: ' + e.type); });
+      peer.on('disconnected', () => { this.status('중계 서버와 연결이 끊겨 다시 잇는 중…'); setTimeout(() => { try { if (!peer.destroyed) peer.reconnect(); } catch (_) { } }, 1500); });
+      peer.on('connection', c => {
+        c.on('open', () => { this.conns.add(c); });
+        c.on('data', m => {
+          if (!m || typeof m !== 'object') return;
+          if (m.t === 'hello') { c.pid = String(m.pid || '').slice(0, 40); host.connected(c.pid, true); this.sendTo(c); }
+          else if (m.t === 'a' && c.pid) host.handle(c.pid, m.a);
+          else if (m.t === 'ping') { try { c.send({ t: 'pong' }); } catch (_) { } }
+        });
+        const gone = () => { this.conns.delete(c); if (c.pid && ![...this.conns].some(x => x.pid === c.pid)) host.connected(c.pid, false); };
+        c.on('close', gone); c.on('error', gone);
+      });
+    });
+    this._hb = setInterval(() => { for (const c of this.conns) if (!c.open) { this.conns.delete(c); if (c.pid && ![...this.conns].some(x => x.pid === c.pid)) host.connected(c.pid, false); } }, 3000);
+  }
+  publish(pub, privs) { this.last = { pub, privs }; for (const c of this.conns) this.sendTo(c); }
+  sendTo(c) {
+    const L = this.last; if (!L || !c.open || !c.pid) return;
+    const p = L.pub.players[c.pid];
+    try { c.send({ t: 's', pub: L.pub, priv: p && p.t >= 0 ? L.privs[p.t] : null }); } catch (e) { }
+  }
+  close() { clearInterval(this._hb); try { this.peer && this.peer.destroy(); } catch (e) { } }
+}
+class PeerClient {
+  constructor(pid) { this.pid = pid; this.q = []; this.gen = 0; }
+  async connect(code, cb, status) {
+    this.code = code; this.cb = cb; this.status = status;
+    try { await loadPeer(); } catch (e) { status('fail:' + e.message); return; }
+    const peer = new Peer(Object.assign({ debug: 1 }, window.H3S_PEER_OPTS || {})); this.peer = peer;
+    peer.on('open', () => this._dial());
+    peer.on('error', e => {
+      if (e.type === 'peer-unavailable') { status('nohost'); this._retry(4000); }
+      else if (e.type === 'network' || e.type === 'server-error' || e.type === 'socket-error') { status('중계 서버 연결 문제, 다시 시도 중…'); this._retry(3000); }
+      else status('연결 문제: ' + e.type);
+    });
+    peer.on('disconnected', () => { setTimeout(() => { try { if (!peer.destroyed) peer.reconnect(); } catch (_) { } }, 1500); });
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && !(this.conn && this.conn.open)) this._retry(200); });
+  }
+  _dial() {
+    const g = ++this.gen; this.status('연결하는 중…');
+    try { if (this.conn) this.conn.close(); } catch (_) { }
+    const c = this.peer.connect(PEER_PREFIX + this.code, { serialization: 'json', reliable: true }); this.conn = c;
+    const to = setTimeout(() => { if (g === this.gen && !c.open) { this.status('연결이 늦어요. 다시 시도 중…'); this._retry(500); } }, 12000);
+    c.on('open', () => { clearTimeout(to); if (g !== this.gen) return; this.status('ok'); c.send({ t: 'hello', pid: this.pid }); const q = this.q; this.q = []; q.forEach(a => c.send({ t: 'a', a })); });
+    c.on('data', m => { if (g === this.gen && m && m.t === 's') this.cb(m.pub, m.priv); });
+    c.on('close', () => { if (g === this.gen) { this.status('연결이 끊겼어요. 다시 잇는 중…'); this._retry(1500); } });
+    c.on('error', () => { if (g === this.gen) this._retry(2000); });
+  }
+  _retry(ms) {
+    if (this._rt) return;
+    this._rt = setTimeout(() => {
+      this._rt = null; const p = this.peer; if (!p || p.destroyed) return;
+      if (p.disconnected) { try { p.reconnect(); } catch (_) { } setTimeout(() => this._dial(), 1200); } else this._dial();
+    }, ms);
+  }
+  send(a) { if (this.conn && this.conn.open) { try { this.conn.send({ t: 'a', a }); return; } catch (e) { } } this.q.push(a); }
+  close() { this.gen++; try { this.peer && this.peer.destroy(); } catch (e) { } }
+}
+
+// ===== 3) Firebase 실시간 DB: 학교망에서 PeerJS가 막힐 때 =====
+let _fbN = 0;
+class FbHost {
+  constructor(code, cfg) { this.code = code; this.cfg = cfg; this.kind = 'fb'; this.status = () => { }; this.lastT = {}; }
+  async start(host) {
+    await loadFirebase();
+    const app = firebase.initializeApp(this.cfg, 'h3s-host-' + (_fbN++)); this.app = app;
+    const db = app.database(); this.db = db; const root = db.ref('h3s/' + this.code); this.root = root;
+    const meta = await root.child('meta').get();
+    const mv = meta.exists() ? meta.val() : null;
+    if (mv && mv.host !== host.st.hostId && Date.now() - (mv.at || 0) < 6 * 3600e3) throw Object.assign(new Error('이미 쓰는 방 번호'), { type: 'unavailable-id' });
+    await root.child('meta').set({ at: Date.now(), host: host.st.hostId });
+    root.child('act').on('child_added', s => { const v = s.val(); s.ref.remove(); if (v && v.p && v.a) { try { host.handle(String(v.p), JSON.parse(v.a)); } catch (e) { } } });
+    root.child('on').on('value', s => host.setOnline(Object.keys(s.val() || {})));
+    db.ref('.info/connected').on('value', s => this.status(s.val() ? 'ok' : '인터넷 연결이 끊겼어요'));
+  }
+  publish(pub, privs) {
+    if (!this.root) return;
+    this.root.child('pub').set(JSON.stringify(pub));
+    for (const [tid, pv] of Object.entries(privs)) { const s = JSON.stringify(pv); if (this.lastT[tid] !== s) { this.lastT[tid] = s; this.root.child('tm/' + tid).set(s); } }
+  }
+  close() { try { this.root && this.root.off(); this.app && this.app.delete(); } catch (e) { } }
+}
+class FbClient {
+  constructor(pid, cfg) { this.pid = pid; this.cfg = cfg; this.tid = null; this.pub = null; this.priv = null; }
+  async connect(code, cb, status) {
+    this.cb = cb; this.status = status;
+    try { await loadFirebase(); } catch (e) { status('fail:' + e.message); return; }
+    const app = firebase.initializeApp(this.cfg, 'h3s-c-' + (_fbN++)); const db = app.database(); this.db = db;
+    const root = db.ref('h3s/' + code); this.root = root;
+    root.child('pub').on('value', s => {
+      const v = s.val(); if (!v) { status('nohost'); return; }
+      try { this.pub = JSON.parse(v); } catch (e) { return; }
+      const p = this.pub.players[this.pid]; const t = p && p.t >= 0 ? p.t : null;
+      if (t !== this.tid) { if (this.tid != null) root.child('tm/' + this.tid).off(); this.tid = t; this.priv = null; if (t != null) root.child('tm/' + t).on('value', s2 => { try { this.priv = JSON.parse(s2.val()); } catch (e) { this.priv = null; } this._emit(); }); }
+      this._emit();
+    });
+    const onRef = root.child('on/' + this.pid);
+    db.ref('.info/connected').on('value', s => { if (s.val()) { onRef.onDisconnect().remove(); onRef.set(true); status('ok'); } else status('연결이 끊겼어요. 다시 잇는 중…'); });
+  }
+  _emit() { if (this.pub) this.cb(this.pub, this.priv); }
+  send(a) { if (this.root) this.root.child('act').push({ p: this.pid, a: JSON.stringify(a) }); }
+  close() { try { this.root && this.root.off(); } catch (e) { } }
+}
+
+// ===== 화면 공용 도구 =====
+function setHTML(el, html) { if (el && el._h !== html) { el._h = html; el.innerHTML = html; } }
+function toast(root, text, kind = '') {
+  let box = root.querySelector(':scope > .toast');
+  if (!box) { box = document.createElement('div'); box.className = 'toast'; root.appendChild(box); }
+  const d = document.createElement('div'); d.className = kind; d.textContent = text; box.appendChild(d);
+  setTimeout(() => d.remove(), 3200);
+}
+function openSheet(root, html, { wide = false, onClose } = {}) {
+  const ov = document.createElement('div'); ov.className = 'ov';
+  ov.innerHTML = '<div class="sheet' + (wide ? ' wide' : '') + '" role="dialog" aria-modal="true"><button class="x" data-x aria-label="닫기">×</button>' + html + '</div>';
+  const close = () => { if (!ov.isConnected) return; ov.remove(); onClose && onClose(); };
+  ov.addEventListener('click', e => { if (e.target === ov || e.target.closest('[data-x]')) close(); });
+  root.appendChild(ov); ov.close = close; return ov;
+}
+function sealHTML(st, cls = '') { return '<span class="seal ' + st + ' ' + cls + '" aria-label="' + ST[st].label + '">' + ST[st].hanja + '</span>'; }
+function ptsText(st) { const p = ST[st].pts; return (p > 0 ? '+' : '') + p + '점'; }
+async function qrSVG(text) { try { await loadQR(); const q = qrcode(0, 'M'); q.addData(text); q.make(); return q.createSvgTag({ cellSize: 6, margin: 2, scalable: true }); } catch (e) { return '<p class="hint">QR을 불러오지 못했어요. 아래 주소를 칠판에 적어 주세요.</p>'; } }
+async function wakeLock() { try { if ('wakeLock' in navigator) { const w = await navigator.wakeLock.request('screen'); document.addEventListener('visibilitychange', async () => { if (document.visibilityState === 'visible') { try { await navigator.wakeLock.request('screen'); } catch (e) { } } }); return w; } } catch (e) { } }
+function download(name, text, mime = 'text/csv') {
+  try { const b = new Blob(['﻿' + text], { type: mime + ';charset=utf-8' }); const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); return true; } catch (e) { return false; }
+}
+function csvRow(arr) { return arr.map(v => { const s = String(v == null ? '' : v); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }).join(','); }
+const RULES_HTML = `
+<h2>3신분 카드 게임 한눈에 보기</h2>
+<ol style="padding-left:20px;display:grid;gap:8px;margin-top:12px">
+<li><b>출제 (5분)</b> — 우리 모둠이 맡은 시대의 문제를 카드에 써요. 카드 뒤에는 신분이 숨어 있어요.<br><span class="seal sm king">王</span> 왕 <b>+10</b> · <span class="seal sm commoner">民</span> 평민 <b>+5</b> · <span class="seal sm slave">奴</span> 노비 <b>−7</b><br>'출제자 한마디'는 공격수에게 보여요. 진짜를 써도, 속여도 돼요.</li>
+<li><b>역할</b> — 공격수 2명은 다른 모둠의 문제를 풀고, 나머지는 수비수로 우리 카드를 지켜요.</li>
+<li><b>공방전 (8분)</b> — 공격수는 앱에 뜬 순서(시대 순서)대로 다른 모둠을 공격해요. 한 문제에 기회는 <b>2번</b>, 두 번 틀리면 그 모둠은 끝. 한 모둠에서 가져올 수 있는 카드는 <b>최대 2장</b>.</li>
+<li><b>떠보기 (심리전)</b> — 공격수는 카드를 연 뒤 "왕 카드지?"처럼 한 번 떠볼 수 있어요. 수비 모둠은 진실이든 속임수든 반응을 골라 보내요. 아직 답하지 않았다면 카드를 내려놓아도 손해가 없어요.</li>
+<li><b>결과</b> — 가져온 카드의 신분 점수를 더해요. 맞혀도 노비 카드면 −7점! 결과 때 누가 속였는지도 공개돼요.</li>
+</ol>
+<p class="hint" style="margin-top:12px">반칙: 한마디나 반응으로 정답·힌트를 알려 주기. 신분은 속여도 되지만 정답은 안 돼요.</p>`;
+
+// ===== 학생 화면 =====
+const STATUS_TIP = {
+  king: '왕 카드(+10점) — 공부를 제대로 한 사람만 맞힐 수 있게 조금 어렵게!',
+  commoner: '평민 카드(+5점) — 보통 난이도로.',
+  slave: '노비 카드(−7점) — 가져가면 손해! 쉬워 보이게 만들어 공격수를 유혹해요. (그래도 교과서 내용으로)',
+};
+class StudentApp {
+  constructor(root, { client, pid, code, embedded = false }) {
+    Object.assign(this, { root, client, pid, code, embedded });
+    this.pub = null; this.priv = null; this.off = 0; this.conn = '연결하는 중…';
+    this.seenNotice = undefined; this.seenLast = undefined; this.ed = null; this.atk = null; this.key = '';
+    let nm = ''; try { nm = embedded ? '' : (localStorage.getItem('h3s_name') || ''); } catch (e) { }
+    this.draft = { name: nm, team: null };
+    root.classList.add('s-app');
+    root.innerHTML = '<div class="s-top"></div><main class="s-main"><div class="stat"></div><div class="dyn grid" style="gap:14px"></div></main>';
+    this.top = root.querySelector('.s-top'); this.stat = root.querySelector('.stat'); this.dyn = root.querySelector('.dyn');
+    root.addEventListener('click', e => this.onClick(e));
+    root.addEventListener('submit', e => { e.preventDefault(); this.onSubmit(e.target); });
+    this.render();
+    client.connect(code, (pub, priv) => this.onState(pub, priv), s => { this.conn = s; this.render(); });
+    this.tk = setInterval(() => this.tick(), 250);
+  }
+  destroy() { clearInterval(this.tk); try { this.client.close(); } catch (e) { } this.root.innerHTML = ''; }
+  get me() { return this.pub && this.pub.players[this.pid]; }
+  send(a) { this.client.send(a); }
+  onState(pub, priv) {
+    this.pub = pub; this.priv = priv; this.off = pub.now - Date.now();
+    const n = pub.notice && pub.notice[this.pid];
+    if (this.seenNotice === undefined) this.seenNotice = n ? n.id : null;
+    else if (n && n.id !== this.seenNotice) { this.seenNotice = n.id; toast(this.root, n.text, n.kind); if (n.kind === 'warn' && this.ed) this.ed.pending = null; }
+    this.render();
+  }
+  remain() { const p = this.pub; if (!p || !p.endsAt) return null; return p.paused ? p.remain : p.endsAt - (Date.now() + this.off); }
+  tick() {
+    const r = this.remain(); const p = this.pub;
+    for (const el of this.root.querySelectorAll('[data-timer]')) {
+      if (!p) continue;
+      let t = r == null ? (p.phase === 'write' && p.locked ? '마감' : '—') : fmtTime(r);
+      el.textContent = (p.paused ? '⏸ ' : '') + t;
+      el.classList.toggle('low', r != null && r < 60000 / (p.ts || 1)); el.classList.toggle('pz', !!p.paused);
+      el.classList.toggle('none', r == null && !(p.phase === 'write' && p.locked));
+    }
+  }
+  teamLabel(tid) { const t = this.pub.teams[tid]; return t ? t.name + ' · ' + t.era : ''; }
+  // ---------- 그리기 ----------
+  render() {
+    const p = this.pub, me = this.me;
+    const connBad = this.conn !== 'ok';
+    const connTxt = this.conn === 'nohost' ? '선생님 방을 찾는 중…' : String(this.conn).replace(/^fail:/, '');
+    if (!p) {
+      setHTML(this.top, '<div class="row"><b class="title" style="font-size:20px">3신분 카드 게임</b><span class="sp"></span><span class="conn' + (connBad ? ' bad' : '') + '">' + esc(connTxt) + '</span></div>');
+      this.setStat('wait', () => '');
+      setHTML(this.dyn, '<div class="panel"><h2>방 ' + esc(this.code) + '에 연결하는 중…</h2><p class="hint">선생님 화면이 켜져 있는지 확인해요. 계속 안 되면 와이파이를 껐다 켜 보세요.</p></div>');
+      return;
+    }
+    if (me && me.kicked) { this.closeAtk(); setHTML(this.top, ''); this.setStat('kick', () => ''); setHTML(this.dyn, '<div class="panel"><h2>선생님이 이 기기를 게임에서 내보냈어요</h2><p>선생님께 말씀드려요.</p></div>'); return; }
+    if (!me) return this.renderJoin(connBad, connTxt);
+    const t = p.teams[me.t] || {};
+    const role = me.r === 'attack' ? '<span class="chip r">⚔ 공격수</span>' : me.r === 'defend' ? '<span class="chip b">🛡 수비수</span>' : '<span class="chip">역할 미정</span>';
+    setHTML(this.top, '<div class="row"><span class="chip k">' + esc(t.name) + '</span><b class="era sp">' + esc(t.era) + '</b>' + role + (connBad ? '<span class="conn bad">' + esc(connTxt) + '</span>' : '') + '<span class="timer" data-timer>—</span><button class="btn sm" data-act="help" aria-label="게임 방법">?</button></div>');
+    const ph = p.phase;
+    if (ph === 'wrap') this.setStat('wrap' + p.round, () => '<form class="panel" data-form="refl"><h3>📝 오늘 새로 알게 된 역사 사실 한 가지</h3><p class="hint">게임에서 풀었거나 만든 문제 중 기억에 남는 것을 적어요.</p><textarea name="text" maxlength="120" placeholder="예) 광종은 노비안검법으로 호족의 힘을 줄였다"></textarea><div class="row" style="margin-top:8px"><span class="sp"></span><button class="btn pri">올리기</button></div></form>');
+    else this.setStat(ph, () => '');
+    const html = ph === 'lobby' ? this.vLobby() : ph === 'write' ? this.vWrite() : ph === 'battle' ? (me.r === 'attack' ? this.vAttack() : this.vDefend()) : ph === 'result' ? this.vResult() : this.vWrap();
+    setHTML(this.dyn, html);
+    if (ph === 'battle' && me.r === 'attack') this.syncAtk(); else this.closeAtk();
+    if (this.ed) this.syncEditor();
+    this.tick();
+  }
+  setStat(key, fn) { if (this.key !== key) { this.key = key; this.stat.innerHTML = fn(); } }
+  renderJoin(connBad, connTxt) {
+    const p = this.pub;
+    setHTML(this.top, '<div class="row"><b class="title" style="font-size:20px">3신분 카드 게임</b><span class="sp"></span>' + (connBad ? '<span class="conn bad">' + esc(connTxt) + '</span>' : '<span class="conn">연결됨</span>') + '</div>');
+    this.setStat('join', () => '<div class="panel"><h2>방 ' + esc(this.code) + ' 입장</h2><label class="f" for="jn">이름</label><input id="jn" maxlength="12" autocomplete="off" placeholder="예) 김민준" value="' + esc(this.draft.name) + '"><p class="hint">선생님이 알아볼 수 있게 실제 이름을 써요. 로그인은 필요 없어요.</p><label class="f">모둠 고르기</label><div class="jteams grid" style="grid-template-columns:repeat(auto-fill,minmax(140px,1fr))"></div><button class="btn pri big" style="width:100%;margin-top:14px" data-act="join">입장하기</button></div>');
+    const box = this.stat.querySelector('.jteams'); if (!box) return;
+    setHTML(box, p.teams.map(t => {
+      const ms = Object.values(p.players).filter(x => x.t === t.id && !x.kicked);
+      const full = ms.length >= p.s.maxTeam; const on = this.draft.team === t.id;
+      return '<button class="btn" style="flex-direction:column;align-items:flex-start;min-height:72px;white-space:normal;text-align:left;' + (on ? 'background:var(--red);color:#fff;border-color:var(--red)' : '') + '" data-act="jteam" data-team="' + t.id + '"' + (full && !on ? ' disabled' : '') + '><span>' + esc(t.name) + ' <small>(' + ms.length + '명)</small></span><small style="font-weight:400">' + esc(t.era) + '</small></button>';
+    }).join(''));
+    setHTML(this.dyn, '');
+  }
+  roleBox() {
+    const p = this.pub, me = this.me; const ms = Object.entries(p.players).filter(([, x]) => x.t === me.t);
+    const nAtk = ms.filter(([, x]) => x.r === 'attack').length;
+    const wasAtk = (me.past || []).includes('attack');
+    return '<div class="panel"><div class="row"><h3>역할 고르기</h3><span class="sp"></span><span class="hint">공격수 ' + nAtk + '/' + p.s.maxAtk + '</span></div>' +
+      '<div class="row" style="margin-top:10px"><button class="btn ' + (me.r === 'attack' ? 'pri' : '') + '" style="flex:1" data-act="role" data-role="attack">⚔ 공격수</button><button class="btn ' + (me.r === 'defend' ? 'ink' : '') + '" style="flex:1" data-act="role" data-role="defend">🛡 수비수</button></div>' +
+      '<p class="hint">공격수는 다른 모둠으로 가서 문제를 풀고, 수비수는 자리를 지키며 판정과 심리전을 해요. 안 고르면 공방전 때 앱이 정해요.' + (p.s.swap && wasAtk ? ' <b>지난 판 공격수였으니 이번엔 수비 차례예요.</b>' : '') + '</p>' +
+      '<div class="mem" style="margin-top:6px">' + ms.map(([pid, x]) => '<span class="chip' + (x.r === 'attack' ? ' r' : x.r === 'defend' ? ' b' : '') + (x.o ? '' : ' off') + '">' + esc(x.n) + (pid === this.pid ? '(나)' : '') + '</span>').join('') + '</div></div>';
+  }
+  boardHTML(board, myTeam) {
+    if (!board) return '';
+    const rows = board.slice().sort((a, b) => b.total - a.total);
+    const max = Math.max(1, ...rows.map(r => Math.abs(r.total)));
+    let rank = 0, prev = null;
+    return '<div class="rank">' + rows.map((r, i) => { if (r.total !== prev) { rank = i + 1; prev = r.total; } return '<div class="r' + (r.id === myTeam ? ' me' : '') + '"><span class="n">' + rank + '</span><div><b>' + esc(r.name) + '</b> <span class="hint">' + r.rounds.map((s, k) => (k + 1) + '판 ' + s).join(' · ') + (r.bonus ? ' · 보너스 ' + r.bonus : '') + (r.star ? ' · 좋은 문제 ' + r.star : '') + '</span><div class="bar"><i style="width:' + Math.max(2, Math.round(Math.max(0, r.total) / max * 100)) + '%"></i></div></div><span class="pts">' + r.total + '점</span></div>'; }).join('') + '</div>';
+  }
+  vLobby() {
+    const p = this.pub, me = this.me, t = p.teams[me.t];
+    return '<div class="banner"><h2>' + (p.round === 1 ? '곧 게임이 시작돼요' : p.round + '판 준비!') + '</h2><p>이번 판 우리 모둠이 맡은 시대: <b>' + esc(t.era) + '</b></p><p class="hint">선생님이 시작하면 출제 시간이 시작돼요. 교과서를 펴 두세요!</p></div>' +
+      (p.board ? '<div class="panel"><h3>지금까지 순위</h3>' + this.boardHTML(p.board, me.t) + '</div>' : '') +
+      this.roleBox() + '<div class="row"><button class="btn ghost" data-act="chteam">모둠 바꾸기</button><span class="sp"></span><button class="btn ghost" data-act="help">게임 방법 보기</button></div>';
+  }
+  vWrite() {
+    const p = this.pub, me = this.me, t = p.teams[me.t], cards = (this.priv && this.priv.cards) || [];
+    const done = cards.filter(c => c.q && c.a).length;
+    return '<div class="banner red"><h2>' + (p.locked ? '🔒 출제 마감!' : '✏️ 출제 시간') + '</h2><p>우리 시대: <b>' + esc(t.era) + '</b> — 카드를 눌러 문제를 써요. 친구들과 나눠서!</p><p class="hint" style="color:#ffe3dc">' + (p.locked ? '곧 공방전이 시작돼요. 공격수는 일어날 준비!' : '완성 ' + done + '/' + cards.length + ' · 빈 카드는 시간이 끝나면 예시 문제로 채워져요') + '</p></div>' +
+      '<div class="slots">' + cards.map(c => {
+        const busy = c.w && c.w !== this.pid;
+        return '<button class="slot ' + (c.q && c.a ? 'done' : 'empty') + '" data-act="edit" data-cid="' + c.id + '"' + (p.locked ? ' disabled' : '') + '>' + sealHTML(c.st) + '<span><b class="st-' + c.st + '">' + ST[c.st].label + ' ' + ptsText(c.st) + '</b> <span class="hint">' + (c.q ? esc(c.ty) : '') + '</span><span class="q">' + (c.q ? esc(c.q) : '<span class="muted">아직 비었어요</span>') + '</span>' + (c.a ? '<span class="hint">정답: ' + esc(c.a) + (c.au ? ' · ' + esc(c.au) : '') + '</span>' : '') + (c.h ? '<span class="hint">💬 ' + esc(c.h) + '</span>' : '') + (busy ? '<span class="hint">✍ ' + esc(c.wn) + ' 쓰는 중</span>' : '') + '</span><span class="chip">' + (c.q ? '고치기' : '쓰기') + '</span></button>';
+      }).join('') + '</div>' + this.roleBox() +
+      '<div class="panel"><h3>좋은 문제의 조건</h3><ul style="margin:8px 0 0;padding-left:20px"><li>정답이 하나로 딱 떨어져요.</li><li>교과서·수업에서 배운 내용이에요.</li><li>"왜?"를 묻는 <b>원인·결과</b>, 둘을 견주는 <b>비교</b> 문제는 선생님이 좋은 문제로 뽑을 수 있어요(+' + (p.s.star || 0) + '점).</li></ul></div>';
+  }
+  swapBox(toAtk) {
+    const p = this.pub, me = this.me; const n = Object.values(p.players).filter(x => x.t === me.t && x.r === 'attack').length;
+    return '<div class="panel row"><span class="hint" style="flex:1">' + (toAtk ? '공격수 자리 ' + n + '/' + p.s.maxAtk + ' · 자리가 비면 공격수로 바꿀 수 있어요' : '친구와 역할을 바꾸고 싶으면 (도전 중인 카드가 없을 때)') + '</span><button class="btn sm" data-act="swaprole" data-role="' + (toAtk ? 'attack' : 'defend') + '"' + (toAtk && n >= p.s.maxAtk ? ' disabled' : '') + '>' + (toAtk ? '⚔ 공격수로 바꾸기' : '🛡 수비수로 바꾸기') + '</button></div>';
+  }
+  myTaken(target) { return this.pub.cards.filter(c => c.t === target && c.tk && c.tk.t === this.me.t).length; }
+  gotHTML() {
+    const pv = this.priv; if (!pv) return '';
+    return '<div class="panel"><div class="row"><h3>우리 모둠이 모은 카드</h3><span class="sp"></span><span class="chip g">이번 판 ' + pv.score + '점 · 우리만 보여요</span></div><div class="mylist" style="margin-top:8px">' +
+      (pv.got.length ? pv.got.map(g => '<div class="it">' + sealHTML(g.st, 'sm') + '<span><b>' + esc(g.q) + '</b><br><span class="hint">' + esc(g.era) + ' · ' + esc(g.by) + '</span></span><span class="pts st-' + g.st + '">' + ptsText(g.st) + '</span></div>').join('') : '<p class="hint">아직 없어요.</p>') + '</div></div>';
+  }
+  vAttack() {
+    const p = this.pub, me = this.me, at = p.atk[this.pid];
+    if (!at) return '<div class="panel"><p>공격 정보를 불러오는 중…</p></div>';
+    const target = at.route[at.idx]; const tt = p.teams[target];
+    if (target == null || !tt) return '<div class="panel"><p>방문할 모둠이 없어요.</p></div>';
+    const out = at.lo.includes(target), got = this.myTaken(target), full = got >= p.s.cap;
+    const route = '<div class="route">' + at.route.map((tid, i) => { const x = p.teams[tid]; const o = at.lo.includes(tid), f = this.myTaken(tid) >= p.s.cap; return '<span class="' + (i === at.idx ? 'cur' : '') + (o ? ' out' : '') + (f ? ' full' : '') + '">' + (i + 1) + '. ' + esc(x.name) + ' · ' + esc(x.era) + '</span>'; }).join('') + '</div>';
+    const cards = p.cards.filter(c => c.t === target);
+    const grid = cards.map(c => {
+      const mine = c.lk === this.pid; const lockedOther = c.lk && !mine; const tried = (at.tried && at.tried[c.id]) || 0;
+      const dis = c.tk || lockedOther || out || full || tried >= p.s.tries;
+      const foot = c.tk ? '✔ ' + esc(p.teams[c.tk.t].name) + '이 가져감' : lockedOther ? '🔒 ' + esc((p.players[c.lk] || {}).n || '') + ' 도전 중' : tried ? '내 기회 ' + tried + '/' + p.s.tries + ' 사용' : '눌러서 도전';
+      return '<button class="hp' + (c.tk ? ' taken' : '') + (lockedOther ? ' locked' : '') + (mine ? ' me' : '') + '" data-act="open" data-cid="' + c.id + '"' + (dis ? ' disabled' : '') + '><span class="no">' + c.no + '</span><span class="ty chip">' + esc(c.ty) + '</span><span class="q">' + esc(c.q) + '</span>' + (c.h ? '<span class="hint" style="font-size:13px">💬 ' + esc(c.h) + '</span>' : '') + '<span class="foot">' + foot + '</span></button>';
+    }).join('');
+    const seat = p.s.mode === 'seat';
+    const msg = out ? '<p><b>이 모둠에서는 기회를 다 썼어요.</b> 다음 모둠으로 가요!</p>' : full ? '<p><b>이 모둠에서 ' + p.s.cap + '장을 다 가져왔어요.</b> 다음 모둠으로!</p>' : '<p>' + (seat ? '자리에서 바로 공격해요. ' : '') + '카드를 열면 신분을 <b>떠볼</b> 수 있어요. 수비 모둠의 반응이 진짜일까, 속임수일까?</p>';
+    return '<div class="banner red"><p class="hint" style="color:#ffe3dc">' + (seat ? '지금 공격할 모둠' : '지금 갈 곳') + '</p><h2>' + esc(tt.name) + ' · ' + esc(tt.era) + '</h2>' + msg + '<p class="hint" style="color:#ffe3dc">이 모둠에서 우리 모둠이 가져온 카드 ' + got + '/' + p.s.cap + ' · 한 문제에 기회 ' + p.s.tries + '번</p></div>' + route +
+      '<div class="cards">' + (grid || '<p class="hint">카드가 없어요.</p>') + '</div>' +
+      '<button class="btn ink big" style="width:100%" data-act="next">다음 모둠으로 →</button>' + this.gotHTML() + this.swapBox(false);
+  }
+  vDefend() {
+    const p = this.pub, me = this.me, pv = this.priv || { cards: [], got: [], score: 0 };
+    const reqs = p.judge.filter(j => j.team === me.t);
+    const byId = Object.fromEntries(pv.cards.map(c => [c.id, c]));
+    const judge = reqs.map(j => { const c = byId[j.cid] || {}; const who = p.players[j.pid] || {}; return '<div class="judge"><b>⚖️ 판정해 주세요!</b><p>' + esc(who.n) + '(' + esc((p.teams[who.t] || {}).name) + ')의 답: <b style="font-size:20px">"' + esc(j.text) + '"</b></p><p class="hint">문제: ' + esc(c.q) + '</p><p>우리 정답: <b>' + esc(c.a) + '</b>' + (c.alts ? ' (' + esc(c.alts) + ')' : '') + '</p><div class="row"><button class="btn pri big" style="flex:1" data-act="judge" data-jid="' + j.id + '" data-ok="1">인정 (정답)</button><button class="btn big" style="flex:1" data-act="judge" data-jid="' + j.id + '" data-ok="0">오답</button></div><p class="hint">뜻이 같으면 인정해 주세요. 20초 안에 안 누르면 오답 처리돼요.</p></div>'; }).join('');
+    const probes = (p.probes || []).filter(x => x.team === me.t && !x.react).map(x => { const c = byId[x.cid] || {}; const who = p.players[x.pid] || {}; const mine = c.au_id === this.pid; return '<div class="judge" style="border-color:var(--indigo);background:#eef3fb"><b>🎭 떠보기가 왔어요!' + (mine ? ' (네가 쓴 카드)' : '') + '</b><p>' + esc(who.n) + '(' + esc((p.teams[who.t] || {}).name) + '): <b style="font-size:20px">"' + c.no + '번, ' + ST[x.guess].label + ' 카드지?"</b></p><p class="hint">실제 신분: ' + (c.st ? sealHTML(c.st, 'sm') + ' <b class="st-' + c.st + '">' + ST[c.st].label + '</b>' : '') + ' — 진실을 말할까, 속일까?</p><div class="grid" style="grid-template-columns:1fr 1fr;gap:8px">' + Object.entries(REACTS).map(([k, v]) => '<button class="btn" style="white-space:normal;min-height:52px" data-act="react" data-id="' + x.id + '" data-r="' + k + '">' + esc(v.t) + '</button>').join('') + '</div><p class="hint">20초 안에 안 고르면 "반응 없음"으로 전해져요.</p></div>'; }).join('');
+    const visitors = Object.entries(p.atk).filter(([, a]) => a.route[a.idx] === me.t).map(([pid, a]) => { const x = p.players[pid] || {}; const c = a.cur && byId[a.cur.cid]; return '<span class="chip' + (c ? ' r' : '') + '">' + esc(x.n) + '(' + esc((p.teams[x.t] || {}).name) + ')' + (c ? ' → ' + c.no + '번 도전 ' + (a.cur.tries + 1) + '/' + p.s.tries : '') + '</span>'; }).join('');
+    const list = pv.cards.map(c => '<div class="it' + (c.tk ? '' : ' bg-' + c.st) + '">' + sealHTML(c.st, 'sm') + '<span><b>' + c.no + '번</b> ' + esc(c.q) + '<br><span class="hint">정답: ' + esc(c.a) + (c.auto ? ' · 예시 문제' : c.au ? ' · ' + esc(c.au) : '') + '</span></span><span class="hint" style="text-align:right">' + (c.tk ? '✔ ' + esc(p.teams[c.tk.t].name) + '<br>' + esc(c.tk.n) : c.lk ? '🔒 도전 중' : c.f ? '오답 ' + c.f + '회' : '남음') + '</span></div>').join('');
+    const seat = p.s.mode === 'seat';
+    return '<div class="banner indigo"><h2>🛡️ 수비 — 우리 카드를 지켜요</h2><p>' + (seat ? '공격수가 카드를 <b>떠보면</b> 여기에 떠요. 진실을 말할지 속일지 골라 심리전!' : '공격수에게 "그거 왕 카드야~" 하며 심리전! 떠보기가 오면 앱으로도 반응해요.') + ' 단, <b>정답이나 힌트를 알려 주면 반칙</b>.</p></div>' + probes + judge +
+      '<div class="panel"><h3>' + (seat ? '지금 우리 모둠을 공격 중' : '지금 우리 책상의 공격수') + '</h3><div class="mem" style="margin-top:8px">' + (visitors || '<span class="hint">아직 없어요</span>') + '</div></div>' +
+      '<div class="panel"><h3>우리 카드 (' + pv.cards.filter(c => !c.tk).length + '장 남음)</h3><div class="mylist" style="margin-top:8px">' + list + '</div></div>' + this.gotHTML() + this.swapBox(true);
+  }
+  reviewHTML(cards) {
+    const p = this.pub; const groups = {};
+    for (const c of cards) { const k = c.r + '|' + String(c.ei).padStart(2, '0') + '|' + c.era; (groups[k] = groups[k] || []).push(c); }
+    return Object.keys(groups).sort().map(k => { const [r, , era] = k.split('|'); return '<details class="panel"' + (Object.keys(groups).length < 4 ? ' open' : '') + '><summary><b>' + (p.round > 1 ? r + '판 · ' : '') + esc(era) + '</b> <span class="hint">' + groups[k].length + '문제</span></summary><div class="mylist" style="margin-top:8px">' + groups[k].map(c => '<div class="it">' + sealHTML(c.st, 'sm') + '<span>' + esc(c.q) + '<br><b>정답: ' + esc(c.a) + '</b> <span class="hint">' + (c.auto ? '예시 문제' : '출제 ' + esc(c.au || '')) + (c.star ? ' · ⭐좋은 문제' : '') + '</span>' + (c.h ? '<br><span class="hint">💬 ' + esc(c.h) + ' → 실제 ' + ST[c.st].label + '</span>' : '') + this.probeLog(c) + '</span><span class="hint" style="text-align:right">' + (c.tk ? '✔ ' + esc(p.teams[c.tk.t].name) : '아무도 못 가져감') + (c.f ? '<br>오답 ' + c.f + '회' : '') + '</span></div>').join('') + '</div></details>'; }).join('');
+  }
+  probeLog(c) {
+    const xs = (this.pub.probes || []).filter(x => x.cid === c.id && REACTS[x.react]); if (!xs.length) return '';
+    return xs.map(x => { const v = REACTS[x.react]; const truth = v.imp === null ? '애매' : v.imp === (x.guess === c.st) ? '진실' : '속임수!'; return '<br><span class="hint">🎭 ' + esc((this.pub.players[x.pid] || {}).n || '') + ' "' + ST[x.guess].label + '?" → ' + esc(x.by) + ' "' + esc(v.t) + '" <b>' + truth + '</b></span>'; }).join('');
+  }
+  vResult() {
+    const p = this.pub, me = this.me;
+    if (!p.revealed) return '<div class="banner"><h2>🏁 ' + p.round + '판 끝!</h2><p>선생님이 점수를 공개할 때까지 두근두근…</p></div>' + this.gotHTML();
+    return '<div class="banner red"><h2>📣 ' + p.round + '판 결과</h2><p>맞혀도 노비 카드면 −7점! 머리가 좋았나요, 운이 좋았나요?</p></div><div class="panel"><h3>순위</h3>' + this.boardHTML(p.board, me.t) + '</div>' + this.gotHTML() + '<h3>이번 판 문제 다시 보기</h3>' + this.reviewHTML(p.cards);
+  }
+  vWrap() {
+    const p = this.pub, me = this.me;
+    return '<div class="banner"><h2>🏆 최종 순위</h2></div><div class="panel">' + this.boardHTML(p.board, me.t) + '</div><h3>오늘의 문제 다시 보기</h3>' + this.reviewHTML(p.cards);
+  }
+  // ---------- 공격 카드 창 ----------
+  closeAtk() { const a = this.atk; if (a) { this.atk = null; a.ov.close(); } }
+  syncAtk() {
+    const p = this.pub, at = p.atk[this.pid]; if (!at) return this.closeAtk();
+    const last = at.last;
+    if (this.seenLast === undefined) this.seenLast = last ? last.id : null;
+    else if (last && last.id !== this.seenLast) {
+      this.seenLast = last.id;
+      if (last.ok || last.out) this.showAtkResult(last);
+      else if (this.atk && this.atk.cid === last.cid) {
+        const box = this.atk.ov.querySelector('.att-dyn'); box.innerHTML = '<p class="shake" style="font-size:20px;font-weight:900;color:var(--red)">땡! 기회가 ' + last.left + '번 남았어요</p>';
+        const inp = this.atk.ov.querySelector('input'); if (inp) { inp.value = ''; inp.focus(); }
+      }
+    }
+    const cur = at.cur;
+    if (cur) {
+      if (!this.atk || this.atk.cid !== cur.cid || this.atk.mode !== 'q') this.openAtk(cur.cid);
+      const ov = this.atk.ov; const left = p.s.tries - cur.tries;
+      ov.querySelector('.dots').innerHTML = Array.from({ length: p.s.tries }, (_, i) => '<i class="' + (i < cur.tries ? 'used' : '') + '"></i>').join('');
+      const judging = cur.state === 'judging'; const f = ov.querySelector('form');
+      f.querySelector('input').disabled = judging; f.querySelector('button').disabled = judging;
+      if (judging) ov.querySelector('.att-dyn').innerHTML = '<p style="font-weight:700">⚖️ 수비 모둠이 내 답을 확인하고 있어요… (최대 20초)</p>';
+      else if (ov.querySelector('.att-dyn').textContent.includes('확인하고')) ov.querySelector('.att-dyn').innerHTML = '';
+      ov.querySelector('.left').textContent = '남은 기회 ' + left + '번';
+      const pb = ov.querySelector('.probe');
+      if (pb) {
+        const x = (p.probes || []).filter(y => y.pid === this.pid && y.cid === cur.cid).pop();
+        let h;
+        if (!x) h = '<b>🎭 신분 떠보기</b> <span class="hint">수비 모둠에게 한 번 물어볼 수 있어요</span><div class="row" style="margin-top:6px">' + ['king', 'commoner', 'slave'].map(k => '<button class="btn sm" data-act="probe" data-g="' + k + '">' + sealHTML(k, 'sm') + ' ' + ST[k].label + '지?</button>').join('') + '</div>';
+        else if (!x.react) h = '<b>🎭 "' + ST[x.guess].label + ' 카드지?"</b> — 수비 모둠의 반응을 기다리는 중… <span class="hint">(기다리지 않고 바로 답해도 돼요)</span>';
+        else if (REACTS[x.react]) h = '<b>🎭 "' + ST[x.guess].label + ' 카드지?"</b><p style="font-size:20px;font-weight:900;margin:6px 0">' + esc(x.by) + ': "' + esc(REACTS[x.react].t) + '"</p><span class="hint">진실일까, 속임수일까? 아직 답하지 않았다면 손해 없이 내려놓아도 돼요.</span>';
+        else h = '<b>🎭 "' + ST[x.guess].label + ' 카드지?"</b> — 수비 모둠이 반응하지 않았어요.';
+        if (pb._h !== h) { pb._h = h; pb.innerHTML = h; }
+      }
+    } else if (this.atk && this.atk.mode === 'q') this.closeAtk();
+  }
+  openAtk(cid) {
+    this.closeAtk();
+    const p = this.pub, c = p.cards.find(x => x.id === cid) || {}; const t = p.teams[c.t] || {};
+    const ov = openSheet(this.root, '<div class="row"><span class="chip k">' + esc(t.name) + ' · ' + esc(c.era || t.era) + '</span><span class="chip">' + esc(c.ty) + '</span><span class="chip">' + c.no + '번 카드</span></div><p class="bigq">' + esc(c.q) + '</p>' + (c.h ? '<p style="margin-top:-6px">💬 출제자 한마디: <b>' + esc(c.h) + '</b> <span class="hint">(진짜일까?)</span></p>' : '') + '<div class="probe panel" style="padding:10px;margin-bottom:10px"></div><div class="row" style="margin-bottom:8px"><span class="dots"></span><b class="left"></b></div><div class="att-dyn"></div><form data-form="ans" class="row" autocomplete="off"><input name="ans" maxlength="40" placeholder="정답 입력" style="flex:1" enterkeyhint="send"><button class="btn pri big">제출</button></form><div class="row att-foot" style="margin-top:12px"><button class="btn ghost" data-act="cancel">카드 내려놓기</button><span class="sp"></span><span class="hint">뒷면 신분은 맞히면 공개!</span></div>', { onClose: () => { if (this.atk && this.atk.ov === ov) { const m = this.atk.mode; this.atk = null; if (m === 'q') this.send({ t: 'cancel' }); } } });
+    this.atk = { ov, cid, mode: 'q' };
+    setTimeout(() => { const i = ov.querySelector('input'); if (i && !this.embedded) i.focus(); }, 50);
+  }
+  showAtkResult(last) {
+    const p = this.pub; const c = p.cards.find(x => x.id === last.cid) || {};
+    if (!this.atk || this.atk.cid !== last.cid) { this.closeAtk(); const ov = openSheet(this.root, '<div class="att-dyn"></div>', { onClose: () => { if (this.atk && this.atk.ov === ov) this.atk = null; } }); this.atk = { ov, cid: last.cid, mode: 'r' }; }
+    this.atk.mode = 'r';
+    const ov = this.atk.ov; ov.querySelectorAll('form, .dots, .left, .att-foot').forEach(e => e.remove());
+    const box = ov.querySelector('.att-dyn');
+    if (last.ok) box.innerHTML = '<div class="flip bg-' + last.status + '">' + sealHTML(last.status, 'xl') + '<h2 class="st-' + last.status + '">' + ST[last.status].label + ' 카드! ' + ptsText(last.status) + '</h2><p>' + (last.status === 'slave' ? '앗, 노비 카드였어요… 그래도 정답은 맞혔어요!' : last.status === 'king' ? '대박! 왕 카드예요!' : '좋아요, 평민 카드!') + '</p><p class="hint">점수는 우리 모둠만 알아요. 쉿!</p></div><button class="btn ink big" style="width:100%;margin-top:12px" data-act="closeatt">확인</button>';
+    else box.innerHTML = '<div class="flip bg-slave"><h2>기회를 다 썼어요</h2><p>이 모둠에서는 끝! 다음 모둠으로 이동해요.</p></div><button class="btn ink big" style="width:100%;margin-top:12px" data-act="nextclose">다음 모둠으로 →</button>';
+  }
+  // ---------- 문제 쓰기 창 ----------
+  openEditor(cid) {
+    const c = ((this.priv && this.priv.cards) || []).find(x => x.id === cid); if (!c) return;
+    this.send({ t: 'claim', cid });
+    const ov = openSheet(this.root, '<form data-form="card"><div class="row">' + sealHTML(c.st) + '<div><h3 class="st-' + c.st + '">' + ST[c.st].label + ' 카드 ' + ptsText(c.st) + '</h3><p class="hint">' + STATUS_TIP[c.st] + '</p></div></div>' +
+      '<label class="f">문제 유형</label><div class="row">' + TYPES.map(t => '<label class="chip" style="cursor:pointer;padding:8px 12px"><input type="radio" name="type" value="' + t + '"' + ((c.ty || '사실') === t ? ' checked' : '') + '> ' + t + '</label>').join('') + '</div><p class="hint tyh">' + TYPE_HINT[c.ty || '사실'] + '</p>' +
+      '<label class="f" for="eq">문제</label><textarea id="eq" name="q" maxlength="200" placeholder="예) 광종이 호족의 힘을 줄이려고 실시한 법으로, 억울하게 노비가 된 사람을 풀어 준 법은?">' + esc(c.q) + '</textarea>' +
+      '<label class="f" for="ea">정답</label><input id="ea" name="a" maxlength="40" autocomplete="off" value="' + esc(c.a) + '" placeholder="예) 노비안검법">' +
+      '<label class="f" for="el">인정할 다른 답 <span class="hint">(선택, 쉼표로)</span></label><input id="el" name="alts" maxlength="80" autocomplete="off" value="' + esc(c.alts) + '" placeholder="예) 세종, 세종대왕">' +
+      '<label class="f" for="eh">출제자 한마디 <span class="hint">(선택 · 공격수에게 보여요. 진짜여도, 속여도 돼요!)</span></label><input id="eh" name="hint" maxlength="40" autocomplete="off" value="' + esc(c.h) + '" placeholder="' + (c.st === 'slave' ? '예) 이건 공부한 사람만 맞힐걸?' : c.st === 'king' ? '예) 이건 그냥 몸풀기 문제야~' : '예) 평범한 카드야, 진짜로') + '"><p class="hint">한마디에 정답이나 힌트를 쓰면 반칙이에요. 신분은 거짓말해도 돼요.</p>' +
+      '<p class="hint">✔ 정답이 하나로 딱 떨어지게 · ✔ 교과서에 나오는 내용 · ✔ 맞춤법 확인</p><button class="btn pri big" style="width:100%;margin-top:8px">저장하기</button></form>',
+      { onClose: () => { if (this.ed && this.ed.ov === ov) { this.ed = null; this.send({ t: 'release', cid }); } } });
+    ov.addEventListener('change', e => { if (e.target.name === 'type') ov.querySelector('.tyh').textContent = TYPE_HINT[e.target.value]; });
+    this.ed = { ov, cid, pending: null };
+  }
+  syncEditor() {
+    const ed = this.ed; if (!ed) return;
+    if (!this.pub || this.pub.phase !== 'write' || this.pub.locked) { const ov = ed.ov; this.ed = null; ov.close(); toast(this.root, '출제가 마감됐어요', 'warn'); return; }
+    const c = ((this.priv && this.priv.cards) || []).find(x => x.id === ed.cid);
+    if (ed.pending && c && c.q === ed.pending.q && c.a === ed.pending.a) { const ov = ed.ov; this.ed = null; ov.close(); }
+  }
+  // ---------- 입력 ----------
+  onSubmit(f) {
+    const k = f.dataset.form;
+    if (k === 'card' && this.ed) { const d = new FormData(f); const q = String(d.get('q') || '').trim(), a = String(d.get('a') || '').trim(); this.ed.pending = { q, a }; this.send({ t: 'save', cid: this.ed.cid, q, a, alts: String(d.get('alts') || ''), hint: String(d.get('hint') || ''), type: d.get('type') }); }
+    if (k === 'ans') { const i = f.querySelector('input'); const v = i.value.trim(); if (v) { this.send({ t: 'answer', text: v }); } }
+    if (k === 'refl') { const tx = f.querySelector('textarea'); if (tx.value.trim()) { this.send({ t: 'refl', text: tx.value.trim() }); tx.value = ''; } }
+  }
+  onClick(e) {
+    const b = e.target.closest('[data-act]'); if (!b || b.disabled) return;
+    const act = b.dataset.act;
+    if (act === 'help') openSheet(this.root, RULES_HTML);
+    else if (act === 'jteam') { this.draft.team = Number(b.dataset.team); const i = this.root.querySelector('#jn'); if (i) this.draft.name = i.value; this.render(); }
+    else if (act === 'join') {
+      const i = this.root.querySelector('#jn'); const name = (i ? i.value : this.draft.name).trim(); this.draft.name = name;
+      if (!name) return toast(this.root, '이름을 적어 주세요', 'warn');
+      if (this.draft.team == null) return toast(this.root, '모둠을 골라 주세요', 'warn');
+      try { if (!this.embedded) localStorage.setItem('h3s_name', name); } catch (_) { }
+      this.send({ t: 'join', name, team: this.draft.team }); if (!this.embedded) wakeLock();
+    }
+    else if (act === 'chteam') {
+      const p = this.pub; const ov = openSheet(this.root, '<h2>모둠 바꾸기</h2><div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(140px,1fr));margin-top:12px">' + p.teams.map(t => '<button class="btn" data-act="chteam2" data-team="' + t.id + '">' + esc(t.name) + '<br><small>' + esc(t.era) + '</small></button>').join('') + '</div>');
+      this._chOv = ov;
+    }
+    else if (act === 'chteam2') { this.send({ t: 'join', name: this.me.n, team: Number(b.dataset.team) }); if (this._chOv) this._chOv.close(); }
+    else if (act === 'role') this.send({ t: 'role', role: b.dataset.role });
+    else if (act === 'swaprole') {
+      const toAtk = b.dataset.role === 'attack';
+      const ov = openSheet(this.root, '<h2>' + (toAtk ? '공격수로 바꿀까요?' : '수비수로 바꿀까요?') + '</h2><p>' + (toAtk ? '우리 모둠 공격수 자리가 비어 있어요. 바꾸면 시대 순서대로 다른 모둠을 찾아가요.' : '바꾸면 우리 책상으로 돌아와 카드를 지켜요. 다른 친구가 공격수로 나갈 수 있어요.') + '</p><div class="row" style="margin-top:16px"><button class="btn" data-x>취소</button><span class="sp"></span><button class="btn pri" data-yes>바꾸기</button></div>');
+      ov.querySelector('[data-yes]').onclick = () => { ov.close(); this.closeAtk(); this.send({ t: 'role', role: b.dataset.role }); };
+    }
+    else if (act === 'edit') this.openEditor(b.dataset.cid);
+    else if (act === 'open') this.send({ t: 'open', cid: b.dataset.cid });
+    else if (act === 'next') { this.closeAtk(); this.send({ t: 'next' }); window.scrollTo && this.root.scrollTo && this.root.scrollTo(0, 0); }
+    else if (act === 'nextclose') { this.closeAtk(); this.send({ t: 'next' }); }
+    else if (act === 'cancel') { this.send({ t: 'cancel' }); const a = this.atk; this.atk = null; if (a) { a.mode = 'x'; a.ov.close(); } }
+    else if (act === 'closeatt') this.closeAtk();
+    else if (act === 'judge') this.send({ t: 'judge', jid: b.dataset.jid, ok: b.dataset.ok === '1' });
+    else if (act === 'probe') this.send({ t: 'probe', guess: b.dataset.g });
+    else if (act === 'react') this.send({ t: 'react', id: b.dataset.id, r: b.dataset.r });
+  }
+}
+
+// ===== 교사(사회자) 화면 =====
+class TeacherApp {
+  constructor(root, host, { sim = false, joinUrl = '', onExit, transport } = {}) {
+    Object.assign(this, { root, host, sim, joinUrl, onExit, transport });
+    this.conn = sim ? 'ok' : '연결 준비 중'; this.showAns = false; this.revTeam = 'all'; this.rev = null; this.wrapTab = 'rank';
+    root.innerHTML = '<header class="t-top"></header><section class="ctrl"><div class="steps"></div><div class="row" style="gap:16px"><span class="bigtimer" data-ttimer>—</span><span class="tmsg hint"></span></div><div class="acts row"></div></section><div class="t-body"><main class="t-main grid" style="gap:16px;align-content:start"></main><aside class="t-side grid" style="gap:12px;align-content:start"></aside></div>';
+    this.$ = s => root.querySelector(s);
+    root.addEventListener('click', e => this.onClick(e));
+    root.addEventListener('submit', e => { e.preventDefault(); this.onSubmit(e.target); });
+    this.off = host.onChange(() => this.schedule());
+    if (transport) transport.status = s => { this.conn = s; this.schedule(); };
+    this.tk = setInterval(() => this.tick(), 250);
+    this.renderTop(); this.render();
+  }
+  destroy() { clearInterval(this.tk); this.off && this.off(); this.root.innerHTML = ''; }
+  schedule() { if (this._raf) return; this._raf = requestAnimationFrame(() => { this._raf = null; this.render(); }); }
+  get st() { return this.host.st; }
+  tick() {
+    const st = this.st; const el = this.$('[data-ttimer]'); if (!el) return;
+    const r = st.endsAt ? (st.paused ? st.remain : st.endsAt - Date.now()) : null;
+    el.textContent = r == null ? (st.phase === 'write' && st.locked ? '마감' : '') : (st.paused ? '⏸ ' : '') + fmtTime(r);
+    el.classList.toggle('low', r != null && r < 60000 / this.host.timeScale);
+  }
+  renderTop() {
+    const st = this.st;
+    const connBad = this.conn !== 'ok';
+    setHTML(this.$('.t-top'), '<span class="title">3신분 카드 게임' + (this.sim ? ' · 시뮬레이션' : '') + '</span><span class="hint" style="color:#cfc5b4">방 번호</span><span class="code">' + esc(st.code) + '</span>' +
+      (this.sim ? '<span class="chip g">가상 학생 ×' + this.host.timeScale + ' 속도</span>' : '<span class="conn' + (connBad ? ' bad' : '') + '">' + (connBad ? esc(this.conn) : '● 연결됨') + '</span>') +
+      '<span class="sp"></span>' + (this.sim ? '' : '<button class="btn sm" data-act="qr">QR 크게</button>') + '<button class="btn sm" data-act="review">문제 검토</button><button class="btn sm" data-act="settings">설정</button><button class="btn sm" data-act="export">결과 저장</button><button class="btn sm" data-act="exit">' + (this.sim ? '연습 끝내기' : '방 닫기') + '</button>');
+  }
+  render() {
+    const st = this.st, h = this.host, ph = st.phase;
+    this.renderTop();
+    const steps = [['lobby', '대기'], ['write', '출제'], ['battle', '공방전'], ['result', '결과']];
+    const idx = steps.findIndex(s => s[0] === ph);
+    setHTML(this.$('.steps'), '<span class="chip k">' + st.round + '판</span>' + steps.map((s, i) => '<span class="' + (s[0] === ph ? 'on' : i < idx || ph === 'wrap' ? 'done' : '') + '">' + s[1] + '</span>').join('') + '<span class="' + (ph === 'wrap' ? 'on' : '') + '">정리</span>');
+    const msg = { lobby: '학생 ' + Object.values(st.players).filter(p => !p.kicked).length + '명 입장', write: st.locked ? '출제 마감 — 공방전을 시작하세요' : '모둠별 출제 중', battle: st.paused ? '일시정지' : '공방전 진행 중', result: st.revealed ? '점수 공개됨' : '점수 공개 전', wrap: '정리 활동' }[ph];
+    setHTML(this.$('.tmsg'), esc(msg));
+    const B = (act, label, cls = '') => '<button class="btn ' + cls + '" data-act="' + act + '">' + label + '</button>';
+    const pz = st.paused ? B('resume', '▶ 계속') : B('pause', '⏸ 멈춤');
+    const acts = {
+      lobby: B('startWrite', '▶ ' + st.round + '판 출제 시작', 'pri big'),
+      write: pz + B('plus', '+1분') + (st.locked ? '' : B('lock', '출제 마감')) + B('startBattle', '⚔ 공방전 시작', 'pri big'),
+      battle: pz + B('plus', '+1분') + B('endBattle', '공방전 끝내기', 'ink'),
+      result: st.revealed ? B('nextRound', '▶ ' + (st.round + 1) + '판 준비', 'pri') + B('wrap', '📝 정리 활동', 'ink') : B('reveal', '📣 점수 공개', 'pri big'),
+      wrap: B('export', '결과 저장(CSV)') + B('newGame', '같은 방에서 새 게임'),
+    }[ph];
+    setHTML(this.$('.acts'), acts);
+    setHTML(this.$('.t-main'), this['m_' + ph]());
+    setHTML(this.$('.t-side'), this.side());
+    if (this.rev) this.renderReview();
+    this.tick();
+  }
+  memChip(pid, p) { return '<button class="chip' + (p.role === 'attack' ? ' r' : p.role === 'defend' ? ' b' : '') + (p.on === false ? ' off' : '') + '" data-act="member" data-pid="' + esc(pid) + '" title="눌러서 모둠 이동/내보내기">' + (p.role === 'attack' ? '⚔' : p.role === 'defend' ? '🛡' : '') + esc(p.name) + '</button>'; }
+  teamHead(t) { return '<div class="row"><h3>' + esc(t.name) + '</h3><span class="sp"></span><span class="era">' + esc(this.host.eraName(t.id)) + '</span></div>'; }
+  m_lobby() {
+    const st = this.st, h = this.host;
+    const join = this.sim ? '<div class="panel"><h2>시뮬레이션 대기실</h2><p>가상 학생들이 모둠에 들어와 있어요. 오른쪽 휴대폰 화면에서 아무 학생이나 골라 직접 눌러 볼 수 있어요. 준비되면 위의 <b>출제 시작</b>을 누르세요.</p></div>' :
+      '<div class="panel" style="display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:16px;align-items:center"><div class="qr">' + (this.qrSvg || 'QR 준비 중…') + '</div><div><h2>휴대폰으로 참가하기</h2><ol style="padding-left:20px;font-size:18px"><li>카메라로 QR을 찍거나 주소로 들어가요</li><li>방 번호 <b class="code" style="font-size:20px">' + esc(st.code) + '</b> 확인</li><li>이름을 쓰고 모둠을 골라요 (로그인 없음)</li></ol><div class="url">' + esc(this.joinUrl) + '</div><div class="row" style="margin-top:8px"><button class="btn sm" data-act="copy">주소 복사</button><button class="btn sm" data-act="qr">QR 크게</button></div></div></div>';
+    const teams = '<div class="teams">' + st.teams.map(t => { const ms = h.members(t.id); return '<div class="team">' + this.teamHead(t) + '<div class="hint">' + ms.length + '명 · 공격수 ' + ms.filter(m => m.role === 'attack').length + '/' + h.s.maxAtk + '</div><div class="mem">' + (ms.map(m => this.memChip(m.pid, m)).join('') || '<span class="hint">아직 없음</span>') + '</div></div>'; }).join('') + '</div>';
+    const board = st.board ? '<div class="panel"><h3>지금까지 순위</h3>' + this.boardHTML() + '</div>' : '';
+    if (!this.sim && !this.qrSvg && !this._qrL) { this._qrL = 1; qrSVG(this.joinUrl).then(svg => { this.qrSvg = svg; this.schedule(); }); }
+    return join + board + teams;
+  }
+  m_write() {
+    const st = this.st, h = this.host;
+    return '<div class="teams">' + st.teams.map(t => {
+      const cs = h.roundCards(t.id); const w = cs.filter(c => c.q && c.a).length; const ms = h.members(t.id);
+      return '<div class="team">' + this.teamHead(t) + '<div class="row"><b>' + w + '/' + cs.length + ' 완성</b><span class="sp"></span><button class="btn sm" data-act="review" data-team="' + t.id + '">문제 보기</button></div><div class="prog"><i style="width:' + Math.round(w / Math.max(1, cs.length) * 100) + '%"></i></div><div class="mem">' + ms.map(m => this.memChip(m.pid, m)).join('') + '</div><div class="hint">' + cs.map(c => (c.q ? '●' : '○')).join(' ') + (cs.some(c => c.writer) ? ' · ✍ ' + cs.filter(c => c.writer).map(c => esc((st.players[c.writer] || {}).name || '')).join(', ') : '') + '</div></div>';
+    }).join('') + '</div><p class="hint">시간이 끝나면 출제가 잠겨요. 빈 카드는 ' + (h.s.autoFill ? '공방전 시작 때 예시 문제로 자동 채워져요.' : '공방전에서 빠져요.') + ' 학생 문제는 <b>문제 검토</b>에서 고치거나 비울 수 있어요.</p>';
+  }
+  m_battle() {
+    const st = this.st, h = this.host;
+    return '<div class="teams">' + st.teams.map(t => {
+      const cs = h.roundCards(t.id); const left = cs.filter(c => !c.taken).length;
+      const got = Object.values(st.cards).filter(c => c.round === st.round && c.taken && c.taken.team === t.id).length;
+      const atks = h.members(t.id).filter(m => m.role === 'attack').map(m => { const a = st.atk[m.pid]; if (!a) return ''; const tg = a.route[a.idx]; return '<div class="hint">⚔ <b style="color:var(--ink)">' + esc(m.name) + '</b> → ' + esc(h.teamName(tg)) + (a.cur ? ' · ' + ((st.cards[a.cur.cid] || {}).no || '') + '번 도전 중' : '') + (a.lo.length ? ' · 탈락 ' + a.lo.length + '곳' : '') + '</div>'; }).join('');
+      return '<div class="team">' + this.teamHead(t) + '<div class="row"><span class="chip">남은 카드 ' + left + '/' + cs.length + '</span><span class="chip g">획득 ' + got + '장</span><span class="chip b">수비 성공 ' + h.defenseCount(t.id) + '</span>' + (h.s.liveScores ? '<span class="chip r">' + h.roundScore(t.id) + '점</span>' : '') + '</div>' + atks + '<div class="mem">' + h.members(t.id).map(m => this.memChip(m.pid, m)).join('') + '</div></div>';
+    }).join('') + '</div>' + (h.s.liveScores ? '' : '<p class="hint">점수는 결과 발표 때 공개돼요(설정에서 실시간 공개로 바꿀 수 있어요). 학생 휴대폰에는 자기 모둠 점수만 보여요.</p>');
+  }
+  boardHTML() {
+    const b = this.st.board || this.host.boardNow(this.st.round); const rows = b.slice().sort((x, y) => y.total - x.total);
+    const max = Math.max(1, ...rows.map(r => Math.abs(r.total))); let rank = 0, prev = null;
+    return '<div class="rank">' + rows.map((r, i) => { if (r.total !== prev) { rank = i + 1; prev = r.total; } return '<div class="r"><span class="n">' + rank + '</span><div><b style="font-size:20px">' + esc(r.name) + '</b> <span class="hint">' + r.rounds.map((s, k) => (k + 1) + '판 ' + s).join(' · ') + (r.star ? ' · 좋은 문제 +' + r.star : '') + '</span><div class="bar"><i style="width:' + Math.max(2, Math.round(Math.max(0, r.total) / max * 100)) + '%"></i></div></div><span class="pts" style="font-size:24px">' + r.total + '점</span></div>'; }).join('') + '</div>';
+  }
+  bonusRow() { return '<div class="panel"><h3>교사 점수 조정</h3><p class="hint">교과서에 없는 문제·반칙은 빼고, 협동·좋은 태도는 더해 주세요. ⭐좋은 문제는 [문제 검토]에서 고를 수 있어요(+' + this.host.s.starBonus + '점).</p><div class="teams" style="grid-template-columns:repeat(auto-fill,minmax(180px,1fr))">' + this.st.teams.map(t => '<div class="row" style="background:var(--bg);border-radius:12px;padding:8px;flex-wrap:nowrap"><b>' + esc(t.name) + '</b><span class="sp"></span><button class="btn sm" data-act="bonus" data-team="' + t.id + '" data-d="-1">−1</button><b style="min-width:2.5em;text-align:center">' + (t.bonus || 0) + '</b><button class="btn sm" data-act="bonus" data-team="' + t.id + '" data-d="1">+1</button></div>').join('') + '</div></div>'; }
+  m_result() {
+    const st = this.st, h = this.host;
+    if (!st.revealed) return '<div class="panel" style="text-align:center;padding:40px"><h1>' + st.round + '판 끝!</h1><p style="font-size:20px">모둠별로 가져온 카드</p><div class="row" style="justify-content:center;margin-top:12px">' + st.teams.map(t => '<span class="chip" style="font-size:18px;padding:8px 14px">' + esc(t.name) + ' ' + Object.values(st.cards).filter(c => c.round === st.round && c.taken && c.taken.team === t.id).length + '장</span>').join('') + '</div><p class="hint" style="margin-top:16px">신분 점수는 아직 비밀! 위의 <b>점수 공개</b>를 누르세요.</p></div>';
+    return '<div class="panel"><h2>' + st.round + '판 결과 · 누적 순위</h2>' + this.boardHTML() + '</div>' + this.missedHTML(st.round) + this.probeHTML(st.round) + this.bonusRow();
+  }
+  probeHTML(round) {
+    const st = this.st, h = this.host;
+    const xs = (st.probes || []).filter(x => (round == null || x.round === round) && REACTS[x.react]);
+    if (!xs.length) return '';
+    let lie = 0, truth = 0; const rows = xs.map(x => { const c = st.cards[x.cid] || {}; const v = REACTS[x.react]; const k = v.imp === null ? '애매' : v.imp === (x.guess === c.status) ? '진실' : '속임수'; if (k === '진실') truth++; if (k === '속임수') lie++; const took = c.taken && c.taken.pid === x.pid; return '<tr><td>' + esc((st.players[x.pid] || {}).name || '') + '<br><span class="hint">' + esc(h.teamName((st.players[x.pid] || {}).team)) + '</span></td><td>"' + ST[x.guess].label + '?"</td><td>' + esc(x.by) + ': "' + esc(v.t) + '"</td><td>' + sealHTML(c.status, 'sm') + '</td><td><b>' + k + '</b></td><td class="hint">' + (took ? '가져감' : '안 가져감') + '</td></tr>'; }).join('');
+    return '<details class="panel"><summary><b>🎭 떠보기 기록</b> <span class="hint">' + xs.length + '번 · 진실 ' + truth + ' · 속임수 ' + lie + '</span></summary><p class="hint">공격수는 반응을 보고 어떻게 판단했을까요? 속임수에 넘어간 이유를 물어보세요.</p><div class="scroll"><table class="t"><tr><th>공격수</th><th>떠보기</th><th>수비 반응</th><th>실제</th><th>판정</th><th>결과</th></tr>' + rows + '</table></div></details>';
+  }
+  missedHTML(round) {
+    const cs = Object.values(this.st.cards).filter(c => (round == null || c.round === round) && c.fails > 0).sort((a, b) => b.fails - a.fails).slice(0, 5);
+    if (!cs.length) return '';
+    return '<div class="panel"><h3>가장 많이 틀린 문제 — 함께 짚어 봐요</h3><table class="t"><tr><th>오답</th><th>시대</th><th>문제</th><th>정답</th><th>학생들이 쓴 답</th></tr>' + cs.map(c => '<tr><td class="pts">' + c.fails + '회</td><td>' + esc(c.era) + '</td><td>' + esc(c.q) + '</td><td><b>' + esc(c.a) + '</b></td><td class="hint">' + esc(c.wrong.slice(-4).join(', ')) + '</td></tr>').join('') + '</table></div>';
+  }
+  m_wrap() {
+    const st = this.st;
+    const tabs = '<div class="tabs">' + [['rank', '최종 순위'], ['time', '시대 순서로 정리'], ['miss', '많이 틀린 문제'], ['refl', '소감 ' + Object.keys(st.refl).length]].map(([k, l]) => '<button class="' + (this.wrapTab === k ? 'on' : '') + '" data-act="wtab" data-k="' + k + '">' + l + '</button>').join('') + '</div>';
+    let body = '';
+    if (this.wrapTab === 'rank') body = '<div class="panel"><h2>🏆 최종 순위</h2>' + this.boardHTML() + '</div>' + this.bonusRow();
+    else if (this.wrapTab === 'time') {
+      const by = {}; for (const c of Object.values(st.cards)) if (c.q) (by[c.eraIdx + '|' + c.era] = by[c.eraIdx + '|' + c.era] || []).push(c);
+      body = '<div class="panel"><h2>오늘 만든 문제로 보는 우리 역사 흐름</h2><p class="hint">시대 순서대로 모았어요. "이 사건이 앞 시대와 어떻게 이어질까?" 하고 물어보세요.</p><div class="grid" style="margin-top:12px">' + Object.keys(by).sort((a, b) => parseInt(a) - parseInt(b)).map(k => '<div style="display:grid;grid-template-columns:minmax(110px,180px) minmax(0,1fr);gap:12px;border-top:2px solid var(--ink);padding-top:8px"><h3>' + esc(k.split('|')[1]) + '</h3><div class="row" style="align-items:flex-start">' + by[k].map(c => '<span class="chip ' + (c.star ? 'g' : '') + '" title="' + esc(c.q) + '">' + esc(c.a) + '</span>').join('') + '</div></div>').join('') + '</div></div>';
+    }
+    else if (this.wrapTab === 'miss') body = (this.missedHTML(null) || '<div class="panel">틀린 문제가 없어요.</div>') + this.probeHTML(null);
+    else body = '<div class="panel"><h2>오늘 새로 알게 된 역사 사실</h2><p class="hint">학생 휴대폰에서 올라와요.</p><div class="refl" style="margin-top:12px">' + (Object.values(st.refl).map(r => '<div><b>' + esc(r.name) + '</b> <span class="hint">' + esc(this.host.teamName(r.team)) + '</span><br>' + esc(r.text) + '</div>').join('') || '<p class="hint">아직 없어요.</p>') + '</div></div>';
+    return tabs + body;
+  }
+  side() {
+    const st = this.st, h = this.host;
+    let j = '';
+    if (st.phase === 'battle' && st.judge.length) j = '<div class="panel" style="border:3px solid var(--gold)"><h3>⚖️ 판정 대기</h3><p class="hint">수비 모둠이 판정해요. 다툼이 있으면 선생님이 정하세요.</p>' + st.judge.map(x => { const c = st.cards[x.cid] || {}; const p = st.players[x.pid] || {}; return '<div style="border-top:1px solid var(--line);padding-top:8px;margin-top:8px"><b>' + esc(p.name) + '</b>의 답 "<b>' + esc(x.text) + '</b>"<br><span class="hint">' + esc(c.q) + '</span><br>정답: <b>' + esc(c.a) + '</b><div class="row" style="margin-top:6px"><button class="btn sm pri" data-act="tjudge" data-jid="' + x.id + '" data-ok="1">인정</button><button class="btn sm" data-act="tjudge" data-jid="' + x.id + '" data-ok="0">오답</button></div></div>'; }).join('') + '</div>';
+    const feed = '<div class="panel"><h3>실시간 소식</h3><div class="feed" style="margin-top:8px">' + st.feed.slice().reverse().map(f => '<div class="' + f.kind + '">' + esc(f.text) + '</div>').join('') + '</div></div>';
+    return j + feed;
+  }
+  // ---------- 문제 검토 ----------
+  openReview(team) {
+    if (team != null) this.revTeam = String(team);
+    const ov = openSheet(this.root, '<h2>문제 검토</h2><p class="hint">학생이 만든 문제를 고치거나 비울 수 있어요. ⭐는 좋은 문제(+' + this.host.s.starBonus + '점, 출제 모둠).</p><div class="rev"></div>', { wide: true, onClose: () => { this.rev = null; } });
+    this.rev = ov; this.renderReview();
+  }
+  renderReview() {
+    const st = this.st, h = this.host, box = this.rev && this.rev.querySelector('.rev'); if (!box) return;
+    const cards = Object.values(st.cards).filter(c => (st.phase === 'wrap' ? true : c.round === st.round) && (this.revTeam === 'all' || c.team === Number(this.revTeam))).sort((a, b) => a.round - b.round || a.team - b.team || a.slot - b.slot);
+    setHTML(box, '<div class="row" style="margin:10px 0"><div class="tabs"><button class="' + (this.revTeam === 'all' ? 'on' : '') + '" data-act="revteam" data-k="all">전체</button>' + st.teams.map(t => '<button class="' + (this.revTeam === String(t.id) ? 'on' : '') + '" data-act="revteam" data-k="' + t.id + '">' + esc(t.name) + '</button>').join('') + '</div><span class="sp"></span><label class="chip" style="padding:8px 12px;cursor:pointer"><input type="checkbox" data-act="ansTog"' + (this.showAns ? ' checked' : '') + '> 정답·신분 보이기 <span class="hint">(프로젝터 주의)</span></label></div>' +
+      '<div class="scroll ' + (this.showAns ? '' : 'hide-ans') + '"><table class="t"><tr><th>모둠·시대</th><th>신분</th><th>문제</th><th>정답</th><th>출제</th><th>상태</th><th></th></tr>' + cards.map(c => '<tr><td>' + esc(h.teamName(c.team)) + '<br><span class="hint">' + (st.phase === 'wrap' ? c.round + '판 · ' : '') + esc(c.era) + '</span></td><td class="ans">' + sealHTML(c.status, 'sm') + '</td><td>' + (c.q ? esc(c.q) + ' <span class="chip">' + esc(c.type) + '</span>' + (c.hint ? '<br><span class="hint">💬 ' + esc(c.hint) + '</span>' : '') : '<span class="hint">(비어 있음)</span>') + '</td><td class="ans"><b>' + esc(c.a) + '</b>' + (c.alts ? '<br><span class="hint">' + esc(c.alts) + '</span>' : '') + '</td><td>' + (c.auto ? '<span class="hint">예시 문제</span>' : esc(c.authorName)) + '</td><td class="hint">' + (c.taken ? '✔ ' + esc(h.teamName(c.taken.team)) + ' ' + esc(c.taken.name) : c.writer ? '✍ 쓰는 중' : '') + (c.fails ? '<br>오답 ' + c.fails : '') + '</td><td><div class="row" style="gap:4px;flex-wrap:nowrap"><button class="btn sm" data-act="cedit" data-cid="' + c.id + '">수정</button>' + (c.taken ? '' : '<button class="btn sm" data-act="cclear" data-cid="' + c.id + '">비우기</button>') + '<button class="btn sm' + (c.star ? ' pri' : '') + '" data-act="cstar" data-cid="' + c.id + '" aria-label="좋은 문제">⭐</button></div></td></tr>').join('') + '</table></div>');
+  }
+  openCardEdit(cid) {
+    const c = this.st.cards[cid]; if (!c) return;
+    const ov = openSheet(this.root, '<form data-form="tcard" data-cid="' + c.id + '"><div class="row">' + sealHTML(c.status) + '<h3>' + esc(this.host.teamName(c.team)) + ' · ' + esc(c.era) + ' · ' + ST[c.status].label + ' 카드</h3></div><label class="f">유형</label><select name="type">' + TYPES.map(t => '<option' + (t === c.type ? ' selected' : '') + '>' + t + '</option>').join('') + '</select><label class="f">문제</label><textarea name="q" maxlength="200">' + esc(c.q) + '</textarea><label class="f">정답</label><input name="a" maxlength="40" value="' + esc(c.a) + '"><label class="f">인정할 다른 답(쉼표로)</label><input name="alts" maxlength="80" value="' + esc(c.alts) + '"><label class="f">출제자 한마디 (공격수에게 보임)</label><input name="hint" maxlength="40" value="' + esc(c.hint || '') + '"><button class="btn pri big" style="width:100%;margin-top:12px">저장</button></form>');
+    this._ced = ov;
+  }
+  openSettings() {
+    const s = this.host.s, st = this.st; const lobby1 = st.phase === 'lobby' && st.round === 1 && !Object.keys(st.cards).length;
+    const num = (k, label, min, max, step = 1, div = 1, note = '') => '<label class="f">' + label + '</label><input type="number" name="' + k + '" min="' + min + '" max="' + max + '" step="' + step + '" value="' + (s[k] / div) + '">' + (note ? '<p class="hint">' + note + '</p>' : '');
+    const chk = (k, label) => '<label class="row" style="margin-top:10px;cursor:pointer"><input type="checkbox" name="' + k + '"' + (s[k] ? ' checked' : '') + ' style="width:22px;height:22px"> ' + label + '</label>';
+    openSheet(this.root, '<form data-form="settings"><h2>게임 설정</h2>' +
+      '<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr))">' +
+      '<div><label class="f">모둠 수</label><select name="teamCount"' + (lobby1 ? '' : ' disabled') + '>' + [4, 5, 6, 7, 8].map(n => '<option' + (n === s.teamCount ? ' selected' : '') + '>' + n + '</option>').join('') + '</select>' + (lobby1 ? '' : '<p class="hint">게임이 시작되면 바꿀 수 없어요</p>') + '</div>' +
+      '<div>' + num('cardsPerTeam', '모둠당 카드 수', 4, 10, 1, 1, '6장 = 왕1·평민2·노비3 (다음 출제부터 적용)') + '</div>' +
+      '<div>' + num('writeSec', '출제 시간(분)', 1, 20, 0.5, 60) + '</div>' +
+      '<div>' + num('battleSec', '공방전 시간(분)', 2, 20, 0.5, 60) + '</div>' +
+      '<div>' + num('cap', '한 모둠에서 가져올 수 있는 카드', 1, 5) + '</div>' +
+      '<div>' + num('tries', '문제당 답할 기회', 1, 3) + '</div>' +
+      '<div>' + num('maxAtk', '모둠당 공격수', 1, 3) + '</div>' +
+      '<div>' + num('maxTeamSize', '모둠 최대 인원', 3, 8) + '</div>' +
+      '<div>' + num('starBonus', '좋은 문제 보너스', 0, 10) + '</div><div><label class="f">진행 방식</label><select name="mode"><option value="seat"' + (s.mode === 'seat' ? ' selected' : '') + '>자리에서 (앱으로 떠보기)</option><option value="move"' + (s.mode !== 'seat' ? ' selected' : '') + '>돌아다니며 (책상 방문)</option></select></div></div>' +
+      '<label class="f">시대 목록 (한 줄에 하나, 시대 순서대로)</label><textarea name="eras" rows="7">' + esc(s.eras.join('\n')) + '</textarea><div class="row" style="margin-top:6px"><span class="hint">1판에 1모둠이 첫 시대, 2판엔 한 칸씩 밀려요. 공격수는 이 순서대로 돌아요.</span><span class="sp"></span><button type="button" class="btn sm" data-act="eraPreset">모둠 수에 맞는 기본 목록</button></div>' +
+      chk('liveScores', '공방전 중에도 점수 실시간 공개 (기본: 결과 때 공개)') + chk('autoFill', '빈 카드는 예시 문제로 자동 채우기') + chk('swapAtk', '2판부터 지난 판 공격수는 수비로 (역할 교대)') +
+      '<button class="btn pri big" style="width:100%;margin-top:16px">적용</button></form>');
+  }
+  exportAll() {
+    const st = this.st, h = this.host;
+    const rows = [['판', '출제 모둠', '시대', '신분', '유형', '문제', '정답', '다른 정답', '출제자', '획득 모둠', '획득자', '오답 수', '학생 오답', '좋은 문제']];
+    for (const c of Object.values(st.cards).sort((a, b) => a.round - b.round || a.team - b.team || a.slot - b.slot)) rows.push([c.round, h.teamName(c.team), c.era, ST[c.status].label, c.type, c.q, c.a, c.alts, c.auto ? '(예시 문제)' : c.authorName, c.taken ? h.teamName(c.taken.team) : '', c.taken ? c.taken.name : '', c.fails, c.wrong.join(' / '), c.star ? '⭐' : '']);
+    const day = new Date().toISOString().slice(0, 10);
+    const b = h.boardNow(Math.max(1, st.phase === 'lobby' ? st.round - 1 : st.round));
+    const rows2 = [['모둠', ...b[0].rounds.map((_, i) => (i + 1) + '판'), '교사 조정', '좋은 문제', '합계']].concat(b.map(r => [r.name, ...r.rounds, r.bonus, r.star, r.total]));
+    rows2.push([]); rows2.push(['이름', '모둠', '오늘 새로 알게 된 사실']);
+    for (const r of Object.values(st.refl)) rows2.push([r.name, h.teamName(r.team), r.text]);
+    rows2.push([]); rows2.push(['이름', '모둠', '출제한 문제 수', '획득한 카드 수']);
+    for (const [pid, p] of Object.entries(st.players)) rows2.push([p.name, h.teamName(p.team), Object.values(st.cards).filter(c => c.author === pid).length, Object.values(st.cards).filter(c => c.taken && c.taken.pid === pid).length]);
+    const ok1 = download('3신분_문제기록_' + day + '.csv', rows.map(csvRow).join('\n'));
+    const ok2 = download('3신분_점수와소감_' + day + '.csv', rows2.map(csvRow).join('\n'));
+    if (!ok1 || !ok2) toast(this.root, '이 화면에서는 내려받기가 막혀 있어요', 'warn'); else toast(this.root, '파일 2개를 저장했어요', 'ok');
+  }
+  confirm(text, yes, fn) { const ov = openSheet(this.root, '<h2>' + esc(text) + '</h2><div class="row" style="margin-top:16px"><button class="btn" data-x>취소</button><span class="sp"></span><button class="btn pri" data-yes>' + esc(yes) + '</button></div>'); ov.querySelector('[data-yes]').onclick = () => { ov.close(); fn(); }; }
+  onSubmit(f) {
+    const k = f.dataset.form, h = this.host, d = new FormData(f);
+    if (k === 'tcard') { h.editCard(f.dataset.cid, { q: d.get('q'), a: d.get('a'), alts: d.get('alts'), hint: d.get('hint'), type: d.get('type') }); this._ced && this._ced.close(); toast(this.root, '고쳤어요', 'ok'); }
+    if (k === 'settings') {
+      const n = x => Number(d.get(x));
+      const ns = { cardsPerTeam: n('cardsPerTeam'), writeSec: Math.round(n('writeSec') * 60), battleSec: Math.round(n('battleSec') * 60), cap: n('cap'), tries: n('tries'), maxAtk: n('maxAtk'), maxTeamSize: n('maxTeamSize'), starBonus: n('starBonus'), mode: d.get('mode') === 'move' ? 'move' : 'seat', liveScores: !!d.get('liveScores'), autoFill: !!d.get('autoFill'), swapAtk: !!d.get('swapAtk'), eras: String(d.get('eras') || '').split('\n').map(x => x.trim()).filter(Boolean) };
+      if (d.get('teamCount')) ns.teamCount = n('teamCount');
+      for (const [key, v] of Object.entries(ns)) if (typeof v === 'number' && !(v >= 0)) delete ns[key];
+      if (!ns.eras.length) delete ns.eras;
+      h.updateSettings(ns); f.closest('.ov').close(); toast(this.root, '설정을 적용했어요', 'ok');
+    }
+  }
+  onClick(e) {
+    const b = e.target.closest('[data-act]'); if (!b || b.disabled) return; const h = this.host, act = b.dataset.act;
+    const map = { startWrite: () => h.startWrite(), lock: () => h.lockWrite(), startBattle: () => { if (h.st.phase === 'write' && !h.st.locked && h.st.endsAt - Date.now() > 20000) this.confirm('출제 시간이 남았어요. 지금 공방전을 시작할까요?', '시작', () => h.startBattle()); else h.startBattle(); }, pause: () => h.pause(), resume: () => h.resume(), plus: () => h.addTime(60), endBattle: () => this.confirm('공방전을 끝낼까요?', '끝내기', () => h.endBattle()), reveal: () => h.reveal(), nextRound: () => h.nextRound(), wrap: () => h.wrap() };
+    if (map[act]) return map[act]();
+    if (act === 'qr') { openSheet(this.root, '<div style="text-align:center"><h1>방 번호 <span class="code" style="font-size:44px">' + esc(this.st.code) + '</span></h1><div class="qr" data-bigqr style="margin:16px auto;max-width:520px">불러오는 중…</div><div class="url">' + esc(this.joinUrl) + '</div></div>', { wide: true }); qrSVG(this.joinUrl).then(s => { const el = this.root.querySelector('[data-bigqr]'); if (el) { el.innerHTML = s; const svg = el.querySelector('svg'); if (svg) svg.style.maxWidth = '480px'; } }); }
+    else if (act === 'copy') { try { navigator.clipboard.writeText(this.joinUrl).then(() => toast(this.root, '복사했어요', 'ok'), () => toast(this.root, '복사가 막혀 있어요. 직접 선택해 주세요', 'warn')); } catch (_) { } }
+    else if (act === 'review') this.openReview(b.dataset.team);
+    else if (act === 'revteam') { this.revTeam = b.dataset.k; this.renderReview(); }
+    else if (act === 'ansTog') { this.showAns = b.checked; this.renderReview(); }
+    else if (act === 'cedit') this.openCardEdit(b.dataset.cid);
+    else if (act === 'cclear') this.confirm('이 문제를 비울까요?' + (this.st.phase === 'battle' ? ' (예시 문제로 바뀌어요)' : ''), '비우기', () => h.clearCard(b.dataset.cid));
+    else if (act === 'cstar') h.toggleStar(b.dataset.cid);
+    else if (act === 'bonus') h.bonus(Number(b.dataset.team), Number(b.dataset.d));
+    else if (act === 'tjudge') h.judge('teacher', b.dataset.jid, b.dataset.ok === '1');
+    else if (act === 'settings') this.openSettings();
+    else if (act === 'eraPreset') { const f = b.closest('form'); const n = Number(f.teamCount.value) || h.s.teamCount; f.eras.value = (ERA_PRESETS[n] || ERA_PRESETS[6]).join('\n'); }
+    else if (act === 'export') this.exportAll();
+    else if (act === 'wtab') { this.wrapTab = b.dataset.k; this.render(); }
+    else if (act === 'member') {
+      const pid = b.dataset.pid, p = this.st.players[pid]; if (!p) return;
+      const ov = openSheet(this.root, '<h2>' + esc(p.name) + '</h2><p class="hint">' + esc(h.teamName(p.team)) + ' · ' + (p.role === 'attack' ? '공격수' : p.role === 'defend' ? '수비수' : '역할 미정') + (p.on === false ? ' · 연결 끊김' : '') + '</p><label class="f">모둠 옮기기</label><div class="row">' + this.st.teams.map(t => '<button class="btn sm' + (t.id === p.team ? ' ink' : '') + '" data-mv="' + t.id + '">' + esc(t.name) + '</button>').join('') + '</div>' + (['lobby', 'write', 'battle'].includes(this.st.phase) ? '<label class="f">역할 정하기</label><div class="row"><button class="btn sm' + (p.role === 'attack' ? ' pri' : '') + '" data-role="attack">⚔ 공격수</button><button class="btn sm' + (p.role === 'defend' ? ' ink' : '') + '" data-role="defend">🛡 수비수</button></div><p class="hint">선생님은 인원 제한 없이 정할 수 있어요.</p>' : '') + '<div class="row" style="margin-top:16px"><button class="btn" data-kick>게임에서 내보내기</button></div>');
+      ov.addEventListener('click', ev => { const r = ev.target.closest('[data-role]'); if (r) { h.setRole(pid, r.dataset.role, true); h.markDirty(); ov.close(); return; } const m = ev.target.closest('[data-mv]'); if (m) { h.movePlayer(pid, Number(m.dataset.mv)); ov.close(); } if (ev.target.closest('[data-kick]')) { h.kick(pid); ov.close(); } });
+    }
+    else if (act === 'newGame') this.confirm('점수와 카드를 모두 지우고 새 게임을 시작할까요? (학생들은 그대로 방에 있어요)', '새 게임', () => {
+      const st = h.st; st.cards = {}; st.atk = {}; st.atkOff = {}; st.judge = []; st.refl = {}; st.board = null; st.rounds = []; st.usedBank = []; st.round = 1; st.phase = 'lobby'; st.revealed = false; st.endsAt = 0;
+      for (const t of st.teams) t.bonus = 0; for (const p of Object.values(st.players)) { p.role = null; p.past = []; } h.feed('🆕 새 게임', 'big'); h.markDirty();
+    });
+    else if (act === 'exit') this.confirm(this.sim ? '연습을 끝낼까요?' : '방을 닫을까요? 학생들의 연결이 끊어져요.', this.sim ? '끝내기' : '방 닫기', () => { this.onExit && this.onExit(); });
+  }
+}
+
+// ===== 교사용 시뮬레이션: 가상 학생(봇) =====
+const BOT_NAMES = ['민준', '서연', '도윤', '하은', '시우', '지우', '주원', '서윤', '하준', '지민', '예준', '수아', '지호', '하린', '준우', '채원', '현우', '지아', '은우', '다은', '건우', '소율', '우진', '예린', '선우', '윤서', '유준', '시아', '연우', '하윤', '정우', '아린', '승우', '수빈', '민재', '태윤', '나은', '도현', '가은', '이안'];
+class Bots {
+  constructor(host, { perTeam = 5, acc = 0.6 } = {}) {
+    this.host = host; this.acc = acc; this.human = null; this.ids = [];
+    let k = 0;
+    for (const t of host.st.teams) for (let i = 0; i < perTeam; i++) {
+      const pid = 'bot' + t.id + '_' + i; this.ids.push(pid);
+      host.handle(pid, { t: 'join', name: BOT_NAMES[k++ % BOT_NAMES.length], team: t.id });
+    }
+    this.iv = setInterval(() => this.step(), 400);
+  }
+  destroy() { clearInterval(this.iv); }
+  chance(perSec) { return Math.random() < perSec * 0.4 * this.host.timeScale; }
+  bots() { return this.ids.filter(pid => pid !== this.human && this.host.st.players[pid] && !this.host.st.players[pid].kicked); }
+  step() {
+    const h = this.host, st = h.st; if (st.paused) return;
+    const humanTeam = this.human && st.players[this.human] ? st.players[this.human].team : null;
+    if (st.phase === 'lobby' || st.phase === 'write') {
+      for (const pid of this.bots()) {
+        const p = st.players[pid]; if (p.role) continue;
+        if (!this.chance(0.4)) continue;
+        const atk = h.members(p.team).filter(m => m.role === 'attack').length;
+        const fresh = !(p.past || []).includes('attack');
+        h.handle(pid, { t: 'role', role: atk < h.s.maxAtk && fresh && Math.random() < 0.6 ? 'attack' : 'defend' });
+      }
+    }
+    if (st.phase === 'write' && !st.locked) {
+      for (const pid of this.bots()) {
+        if (!this.chance(0.035)) continue;
+        const p = st.players[pid];
+        const empty = h.roundCards(p.team).filter(c => !c.q && (!c.writer || c.writer === pid));
+        if (!empty.length) continue;
+        const c = empty[0]; const used = new Set(h.roundCards().map(x => x.q).concat(st.usedBank));
+        const pool = bankFor(c.era).filter(b => !used.has(b.q)); if (!pool.length) continue;
+        const b = pool[Math.floor(Math.random() * pool.length)];
+        h.handle(pid, { t: 'claim', cid: c.id }); h.handle(pid, { t: 'save', cid: c.id, q: b.q, a: b.a, alts: b.alts, type: b.type });
+      }
+    }
+    if (st.phase === 'battle') {
+      for (const pid of this.bots()) {
+        const a = st.atk[pid]; if (!a) continue;
+        if (!this.chance(0.3)) continue;
+        const p = st.players[pid];
+        if (a.cur) {
+          if (a.cur.state !== 'answer') continue;
+          const c = st.cards[a.cur.cid]; if (!c) continue;
+          const pr = (st.probes || []).find(x => x.pid === pid && x.cid === c.id);
+          if (!pr && Math.random() < 0.35) { h.handle(pid, { t: 'probe', guess: ['king', 'commoner', 'slave'][Math.floor(Math.random() * 3)] }); continue; }
+          if (pr && !pr.react && Math.random() < 0.6) continue;
+          if (pr && pr.react === 'yes' && pr.guess === 'slave' && !(a.tried[c.id]) && Math.random() < 0.6) { h.handle(pid, { t: 'cancel' }); continue; }
+          const others = h.roundCards().filter(x => x.id !== c.id).map(x => x.a);
+          const text = Math.random() < this.acc ? c.a : (others[Math.floor(Math.random() * others.length)] || '모르겠어요');
+          h.handle(pid, { t: 'answer', text });
+          continue;
+        }
+        const tg = a.route[a.idx];
+        const ok = h.roundCards(tg).filter(c => !c.taken && (!c.lock || c.lock === pid) && (a.tried[c.id] || 0) < h.s.tries);
+        if (a.lo.includes(tg) || h.takenFrom(p.team, tg) >= h.s.cap || !ok.length || Math.random() < 0.08) { h.handle(pid, { t: 'next' }); continue; }
+        h.handle(pid, { t: 'open', cid: ok[Math.floor(Math.random() * ok.length)].id });
+      }
+      for (const x of (st.probes || []).filter(y => !y.react)) {
+        if (x.team === humanTeam && st.players[this.human].role !== 'attack') continue;
+        if (!this.chance(0.5)) continue;
+        const defender = this.bots().find(pid => st.players[pid].team === x.team && st.players[pid].role !== 'attack'); if (!defender) continue;
+        const keys = Object.keys(REACTS); h.handle(defender, { t: 'react', id: x.id, r: keys[Math.floor(Math.random() * keys.length)] });
+      }
+      for (const j of st.judge.slice()) {
+        if (j.team === humanTeam && st.players[this.human].role !== 'attack') continue; // 사람이 수비 중이면 사람에게 맡김
+        if (!this.chance(0.5)) continue;
+        const c = st.cards[j.cid]; if (!c) continue;
+        const defender = this.bots().find(pid => st.players[pid].team === j.team && st.players[pid].role !== 'attack');
+        if (!defender) continue;
+        const sim = Math.max(...[...answerSet(c.a, c.alts)].map(v => 1 - lev(norm(j.text), v) / Math.max(norm(j.text).length, v.length)));
+        h.handle(defender, { t: 'judge', jid: j.id, ok: sim >= 0.6 });
+      }
+    }
+  }
+}
+class SimApp {
+  constructor(root, { teams = 6, perTeam = 5, speed = 5, acc = 0.6, onExit }) {
+    const settings = JSON.parse(JSON.stringify(DEFAULT_SETTINGS)); settings.teamCount = teams; settings.eras = (ERA_PRESETS[teams] || ERA_PRESETS[6]).slice();
+    this.hub = new MemHub();
+    this.host = new Host({ code: 'SIM' + Math.floor(Math.random() * 90 + 10), settings, timeScale: speed }); this.host.kind = 'sim'; this.host.save = () => { };
+    this.host.transport = this.hub; this.hub.start(this.host);
+    this.bots = new Bots(this.host, { perTeam, acc });
+    root.innerHTML = '<div class="sim"><div class="simT"></div><aside class="side"><div class="panel"><h3>학생 화면 미리보기</h3><p class="hint">가상 학생 한 명을 골라 직접 눌러 보세요. 고른 학생은 봇이 대신 움직이지 않아요.</p><select class="who"></select><div class="row" style="margin-top:8px"><button class="btn sm" data-sact="newkid">새 학생으로 입장해 보기</button><button class="btn sm" data-sact="refresh">목록 새로고침</button></div><p class="hint" style="margin-top:8px">속도 ×' + speed + ' · 봇 정답률 ' + Math.round(acc * 100) + '%</p></div><div class="phone"></div></aside></div>';
+    this.phone = root.querySelector('.phone'); this.sel = root.querySelector('.who');
+    this.teacher = new TeacherApp(root.querySelector('.simT'), this.host, { sim: true, onExit: () => { this.destroy(); onExit && onExit(); } });
+    this.fillSel(); this.pick(this.bots.ids[0]);
+    this.sel.addEventListener('change', () => this.pick(this.sel.value));
+    root.addEventListener('click', e => { const b = e.target.closest('[data-sact]'); if (!b) return; if (b.dataset.sact === 'refresh') this.fillSel(); if (b.dataset.sact === 'newkid') { this.pick('kid_' + uid(5)); } });
+    this.host.markDirty();
+  }
+  fillSel() {
+    const st = this.host.st;
+    this.sel.innerHTML = Object.entries(st.players).sort((a, b) => a[1].team - b[1].team).map(([pid, p]) => '<option value="' + esc(pid) + '"' + (pid === this.cur ? ' selected' : '') + '>' + esc(this.host.teamName(p.team)) + ' · ' + esc(p.name) + (p.role === 'attack' ? ' (공격수)' : p.role === 'defend' ? ' (수비수)' : '') + '</option>').join('') + (this.cur && !st.players[this.cur] ? '<option value="' + esc(this.cur) + '" selected>새 학생</option>' : '');
+  }
+  pick(pid) {
+    this.cur = pid; this.bots.human = pid;
+    if (this.stu) this.stu.destroy();
+    this.phone.innerHTML = '';
+    const box = document.createElement('div'); this.phone.appendChild(box);
+    this.stu = new StudentApp(box, { client: this.hub.client(pid), pid, code: this.host.st.code, embedded: true });
+    this.fillSel();
+  }
+  destroy() { this.bots.destroy(); this.host.destroy(); if (this.stu) this.stu.destroy(); }
+}
+
+// ===== 시작 화면과 흐름 =====
+const APP = document.getElementById('app');
+let CURRENT = null;
+function clearApp() { if (CURRENT && CURRENT.destroy) try { CURRENT.destroy(); } catch (e) { } CURRENT = null; APP.innerHTML = ''; APP.className = ''; }
+function parseHash() { const o = {}; for (const kv of location.hash.replace(/^#/, '').split('&')) { const i = kv.indexOf('='); if (i > 0) o[kv.slice(0, i)] = decodeURIComponent(kv.slice(i + 1)); } return o; }
+function baseUrl() { return location.href.split('#')[0]; }
+function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) { } }
+let IN_FRAME = false; try { IN_FRAME = window.self !== window.top; } catch (e) { IN_FRAME = true; }
+const PHASE_KO = { lobby: '대기', write: '출제', battle: '공방전', result: '결과', wrap: '정리' };
+
+function home() {
+  clearApp(); APP.className = 'home';
+  let saved = null; try { saved = JSON.parse(lsGet('h3s_host') || 'null'); } catch (e) { }
+  const canResume = saved && saved.st && Date.now() - saved.at < 12 * 3600e3;
+  APP.innerHTML = '<div class="hero"><div class="seals">' + sealHTML('king') + sealHTML('commoner') + sealHTML('slave') + '</div><div><h1>3신분 카드 게임</h1><p style="font-size:19px;margin-top:8px">머리가 좋거나, 운이 좋거나 — 모둠이 역사 문제를 내고, 다른 모둠의 문제를 풀어 신분 카드를 모으는 게임</p></div>' +
+    '<div class="choice"><button data-go="student"><b>🙋 학생: 방 참가</b><span class="hint">방 번호와 이름만 있으면 돼요. 로그인 없음.</span></button><button data-go="teacher"><b>🧑‍🏫 교사: 게임 방 만들기</b><span class="hint">이 기기가 사회자가 됩니다. 프로젝터에 띄워 주세요.</span></button><button data-go="sim"><b>🧪 교사: 미리 연습하기</b><span class="hint">가상 학생 30명과 1판을 빠르게 돌려 보고, 학생 화면도 직접 눌러 봐요.</span></button></div>' +
+    (canResume ? '<div class="panel row"><span>진행하던 방 <b>' + esc(saved.st.code) + '</b> — ' + saved.st.round + '판 ' + (PHASE_KO[saved.st.phase] || '') + ' (' + new Date(saved.at).toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' }) + ')</span><span class="sp"></span><button class="btn pri" data-go="resume">이어서 진행</button><button class="btn sm ghost" data-go="forget">지우기</button></div>' : '') +
+    (IN_FRAME ? '<div class="panel" style="border:2px solid var(--gold)"><b>미리보기 화면이에요.</b> 여기서는 <b>미리 연습하기</b>만 돼요. 실제 수업은 받은 index.html 파일을 웹에 올려서 쓰세요(교사 운영 안내 참고).</div>' : '') +
+    '<p class="hint">한 판 15분: 출제 5분 → 공방전 8분 → 결과 2분 · 45분 수업이면 2판 + 정리</p></div>';
+  APP.onclick = e => {
+    const b = e.target.closest('[data-go]'); if (!b) return; const g = b.dataset.go;
+    if (g === 'student') studentEntry(); else if (g === 'teacher') teacherSetup(); else if (g === 'sim') simSetup();
+    else if (g === 'resume') resumeHost(saved); else if (g === 'forget') { try { localStorage.removeItem('h3s_host'); } catch (_) { } home(); }
+  };
+}
+function studentEntry(prefill = '') {
+  clearApp(); APP.className = 'home';
+  APP.innerHTML = '<form class="panel" style="max-width:420px;width:100%"><h2>방 참가</h2><label class="f" for="rc">방 번호 (선생님 화면의 숫자 4개)</label><input id="rc" inputmode="numeric" maxlength="6" autocomplete="off" style="font-size:28px;letter-spacing:.2em;text-align:center" value="' + esc(prefill) + '"><button class="btn pri big" style="width:100%;margin-top:14px">들어가기</button><button type="button" class="btn ghost" style="width:100%;margin-top:8px" data-back>처음으로</button></form>';
+  APP.onclick = e => { if (e.target.closest('[data-back]')) home(); };
+  APP.querySelector('form').onsubmit = e => { e.preventDefault(); const c = APP.querySelector('#rc').value.replace(/\D/g, ''); if (c.length < 4) return toast(document.body, '방 번호 4자리를 넣어 주세요', 'warn'); location.hash = 'room=' + c; };
+}
+function startStudent(code, fbCfg) {
+  clearApp(); APP.onclick = null;
+  let pid = lsGet('h3s_pid_' + code); if (!pid) { pid = 'p' + uid(10); lsSet('h3s_pid_' + code, pid); }
+  const client = fbCfg ? new FbClient(pid, fbCfg) : new PeerClient(pid);
+  CURRENT = new StudentApp(APP, { client, pid, code });
+}
+function teacherSetup() {
+  clearApp(); APP.className = 'home';
+  const fbSaved = lsGet('h3s_fb') || '';
+  APP.innerHTML = '<form class="panel" style="max-width:640px;width:100%"><h2>게임 방 만들기</h2><p class="hint">설정은 방을 만든 뒤에도 [설정]에서 바꿀 수 있어요.</p>' +
+    '<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(160px,1fr))"><div><label class="f">모둠 수</label><select name="teams">' + [4, 5, 6, 7, 8].map(n => '<option' + (n === 6 ? ' selected' : '') + '>' + n + '</option>').join('') + '</select></div><div><label class="f">출제 시간(분)</label><input type="number" name="w" value="5" min="1" max="20" step="0.5"></div><div><label class="f">공방전 시간(분)</label><input type="number" name="b" value="8" min="2" max="20" step="0.5"></div><div><label class="f">모둠당 카드</label><input type="number" name="c" value="6" min="4" max="10"></div></div>' +
+    '<label class="f">시대 목록 (모둠 수에 맞춰 자동, 고쳐도 돼요)</label><textarea name="eras" rows="7"></textarea>' +
+    '<label class="f">진행 방식</label><label class="row" style="cursor:pointer"><input type="radio" name="mode" value="seat" checked style="width:20px;height:20px"> <span><b>자리에서</b> — 움직이지 않고 앱의 \'떠보기\'로 심리전</span></label><label class="row" style="cursor:pointer;margin-top:6px"><input type="radio" name="mode" value="move" style="width:20px;height:20px"> <span><b>돌아다니며</b> — 공격수가 다른 모둠 책상으로 이동 (원래 활동지 방식)</span></label>' +
+    '<label class="f">연결 방식</label><label class="row" style="cursor:pointer"><input type="radio" name="conn" value="peer" checked style="width:20px;height:20px"> <span><b>빠른 연결</b> — 준비 없이 바로 (기본)</span></label><label class="row" style="cursor:pointer;margin-top:6px"><input type="radio" name="conn" value="fb" style="width:20px;height:20px"> <span><b>안정 연결(Firebase)</b> — 학교 와이파이에서 빠른 연결이 안 될 때</span></label>' +
+    '<div class="fbbox" hidden><label class="f">Firebase 설정 붙여넣기</label><textarea name="fb" rows="6" placeholder="const firebaseConfig = { apiKey: ..., databaseURL: ..., projectId: ... }">' + esc(fbSaved) + '</textarea><p class="hint">교사 운영 안내의 "안정 연결 준비" 순서대로 한 번만 만들면 이 기기에 기억돼요.</p></div>' +
+    '<div class="row" style="margin-top:16px"><button type="button" class="btn ghost" data-back>처음으로</button><span class="sp"></span><button class="btn pri big">방 만들기</button></div><p class="err hint" style="color:var(--red)"></p></form>';
+  const f = APP.querySelector('form');
+  const setEras = () => { f.eras.value = (ERA_PRESETS[f.teams.value] || ERA_PRESETS[6]).join('\n'); };
+  setEras(); f.teams.onchange = setEras;
+  f.addEventListener('change', () => { f.querySelector('.fbbox').hidden = f.conn.value !== 'fb'; });
+  APP.onclick = e => { if (e.target.closest('[data-back]')) home(); };
+  f.onsubmit = async e => {
+    e.preventDefault();
+    const s = JSON.parse(JSON.stringify(DEFAULT_SETTINGS));
+    s.teamCount = Number(f.teams.value); s.writeSec = Math.round(Number(f.w.value) * 60) || 300; s.battleSec = Math.round(Number(f.b.value) * 60) || 480; s.cardsPerTeam = Math.min(10, Math.max(4, Number(f.c.value) || 6));
+    s.mode = f.mode.value === 'move' ? 'move' : 'seat';
+    s.eras = f.eras.value.split('\n').map(x => x.trim()).filter(Boolean); if (!s.eras.length) s.eras = ERA_PRESETS[s.teamCount].slice();
+    let cfg = null;
+    if (f.conn.value === 'fb') { cfg = parseFbConfig(f.fb.value); if (!cfg) { f.querySelector('.err').textContent = 'databaseURL이 들어 있는 Firebase 설정을 붙여 넣어 주세요.'; return; } lsSet('h3s_fb', f.fb.value); }
+    const btn = f.querySelector('.btn.pri'); btn.disabled = true; btn.textContent = '방 여는 중…';
+    try { await openRoom({ settings: s, kind: cfg ? 'fb' : 'peer', cfg }); }
+    catch (err) { btn.disabled = false; btn.textContent = '방 만들기'; f.querySelector('.err').textContent = '방을 열지 못했어요: ' + (err.message || err.type || err) + ' — 인터넷 연결을 확인하거나 "안정 연결"을 써 보세요.'; }
+  };
+}
+async function openRoom({ settings, kind, cfg, saved }) {
+  let host, tr, lastErr;
+  for (let i = 0; i < (saved ? 12 : 6); i++) {
+    const code = saved ? saved.code : String(1000 + Math.floor(Math.random() * 9000));
+    host = new Host({ code, settings, saved }); host.kind = kind; host.cfg = cfg;
+    if (saved) for (const p of Object.values(host.st.players)) p.on = false;
+    tr = kind === 'fb' ? new FbHost(code, cfg) : new PeerHost(code);
+    host.transport = tr;
+    try { await tr.start(host); lastErr = null; break; }
+    catch (e) { lastErr = e; host.destroy(); try { tr.close(); } catch (_) { } if (e.type !== 'unavailable-id') throw e; if (saved) await new Promise(r => setTimeout(r, 3000)); }
+  }
+  if (lastErr) throw lastErr;
+  const joinUrl = baseUrl() + '#room=' + host.st.code + (kind === 'fb' ? '&fb=' + b64u(JSON.stringify(cfg)) : '');
+  clearApp(); APP.onclick = null;
+  const t = new TeacherApp(APP, host, { joinUrl, transport: tr, onExit: () => { try { tr.close(); } catch (_) { } host.destroy(); try { localStorage.removeItem('h3s_host'); } catch (_) { } history.replaceState(null, '', baseUrl()); home(); } });
+  tr.status && tr.status('ok');
+  CURRENT = { destroy() { t.destroy(); } };
+  host.save(); host.markDirty(); wakeLock();
+  window.onbeforeunload = e => { if (host.st.phase !== 'lobby' || Object.keys(host.st.players).length) { e.preventDefault(); e.returnValue = ''; } };
+}
+async function resumeHost(saved) {
+  clearApp(); APP.className = 'home'; APP.innerHTML = '<div class="panel"><h2>방 ' + esc(saved.st.code) + ' 다시 여는 중…</h2><p class="hint">잠시만요. 학생들은 화면을 새로고침하지 않아도 자동으로 다시 연결돼요.</p></div>';
+  const cfg = saved.kind === 'fb' ? parseFbConfig(lsGet('h3s_fb')) : null;
+  try { await openRoom({ settings: saved.st.settings, kind: saved.kind === 'fb' && cfg ? 'fb' : 'peer', cfg, saved: saved.st }); }
+  catch (e) { APP.innerHTML = '<div class="panel"><h2>다시 열지 못했어요</h2><p>' + esc(e.message || e.type || e) + '</p><button class="btn" onclick="location.reload()">새로고침</button></div>'; }
+}
+function simSetup() {
+  clearApp(); APP.className = 'home';
+  APP.innerHTML = '<form class="panel" style="max-width:560px;width:100%"><h2>🧪 미리 연습하기</h2><p>가상 학생(봇)들이 문제를 쓰고, 공격하고, 판정까지 해요. 선생님은 진행 버튼을 눌러 보고, 오른쪽 휴대폰 화면에서 학생 한 명이 되어 직접 해 볼 수 있어요. 인터넷 연결 없이도 돼요.</p>' +
+    '<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))"><div><label class="f">모둠 수</label><select name="t">' + [4, 5, 6, 7, 8].map(n => '<option' + (n === 6 ? ' selected' : '') + '>' + n + '</option>').join('') + '</select></div><div><label class="f">모둠당 학생</label><select name="p">' + [3, 4, 5, 6].map(n => '<option' + (n === 5 ? ' selected' : '') + '>' + n + '</option>').join('') + '</select></div><div><label class="f">시간 속도</label><select name="s"><option value="1">실제 시간 (15분)</option><option value="5" selected>5배 빠르게 (3분)</option><option value="10">10배 빠르게</option><option value="20">20배 빠르게</option></select></div><div><label class="f">봇 정답률</label><select name="a"><option value="0.4">40%</option><option value="0.6" selected>60%</option><option value="0.8">80%</option></select></div></div>' +
+    '<div class="row" style="margin-top:16px"><button type="button" class="btn ghost" data-back>처음으로</button><span class="sp"></span><button class="btn pri big">연습 시작</button></div></form>';
+  APP.onclick = e => { if (e.target.closest('[data-back]')) home(); };
+  APP.querySelector('form').onsubmit = e => {
+    e.preventDefault(); const f = e.target;
+    const opts = { teams: Number(f.t.value), perTeam: Number(f.p.value), speed: Number(f.s.value), acc: Number(f.a.value) };
+    clearApp(); APP.onclick = null;
+    CURRENT = new SimApp(APP, Object.assign(opts, { onExit: () => home() }));
+  };
+}
+function route() {
+  const h = parseHash();
+  if (h.room) {
+    let cfg = null; if (h.fb) { try { const o = JSON.parse(unb64u(h.fb)); cfg = { apiKey: o.apiKey, databaseURL: o.databaseURL, projectId: o.projectId }; } catch (e) { } }
+    startStudent(String(h.room).replace(/\D/g, ''), cfg);
+  } else if (h.sim !== undefined || location.hash === '#sim') simSetup();
+  else home();
+}
+window.addEventListener('hashchange', () => { if (CURRENT && !(CURRENT instanceof StudentApp)) return; if (CURRENT && parseHash().room === CURRENT.code) return; route(); });
+route();
+
+</script>
+</body>
+</html>

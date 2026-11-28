@@ -1200,7 +1200,7 @@ const RULES_HTML = `
 // ===== 교사 보안: 비밀번호(사이트에는 설정 코드만), 화면 잠금 =====
 // 설정 코드 형식: 'h3s1$반복수$소금$확인값' — 비밀번호 자체는 어디에도 저장하지 않아요.
 // 선생님이 [비밀번호 만들기]에서 받은 코드를 아래에 넣으면, 모든 기기에서 교사 기능에 비밀번호가 필요해요.
-const TEACHER_LOCK = '';
+const TEACHER_LOCK = 'h3s1$210000$mRkkDIpCb6af8SO61KQY+Q==$v/lYngkBaVWdGsJV+Q87Q9KBq0D80Uq6P2UI8/B31rk=';
 const B64 = { enc: u => btoa(String.fromCharCode(...u)), dec: s => Uint8Array.from(atob(s), c => c.charCodeAt(0)) };
 async function _derive(pass, saltB64, iter) {
   const enc = new TextEncoder();
